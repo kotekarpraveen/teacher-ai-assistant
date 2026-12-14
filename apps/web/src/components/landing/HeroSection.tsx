@@ -65,7 +65,7 @@ export const HeroSection = () => {
                   >
                     Explore Sample Outputs
                   </Button>
-                </a>
+                </Link>
               </>
             )}
           </div>
