@@ -428,8 +428,10 @@ test.describe("Milestone 7 — Resource Library Responsive & Export Verification
     await expect(page.getByTestId("export-pdf-btn")).toBeVisible();
 
     // Trigger genuine download event
-    const downloadPromise = page.waitForEvent("download");
     await page.getByTestId("export-pdf-btn").click();
+    await expect(page.getByTestId("worksheet-export-modal")).toBeVisible();
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByTestId("export-student-worksheet-btn").click();
     const download = await downloadPromise;
 
     expect(download.suggestedFilename()).toBe("cell-structure-analysis-worksheet.pdf");
