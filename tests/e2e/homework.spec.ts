@@ -201,7 +201,7 @@ test.describe("Homework Generation Flow", () => {
     await hwCard.click();
 
     // 3. Form input
-    await expect(page.locator("h1")).toHaveText("Create AI Homework");
+    await expect(page.locator("h1")).toHaveText("Create AI Homework Assignment");
     await page.fill('[data-testid="homework-subject-input"]', "Science");
     await page.fill('[data-testid="homework-topic-input"]', "Water Cycle");
     await page.fill('[data-testid="homework-task-count-input"]', "2");
