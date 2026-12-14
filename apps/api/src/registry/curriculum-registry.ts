@@ -110,6 +110,26 @@ export class CurriculumRegistry {
     teacherProfile?: { subjects?: string[] } | null,
     requestedSubject?: string,
   ): { eligible: boolean; reason?: string } {
+    const evidence = entry.verification as VerificationEvidence | undefined;
+    const validInspectionDate =
+      typeof evidence?.sourceInspectionDate === "string" &&
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(evidence.sourceInspectionDate) &&
+      !Number.isNaN(Date.parse(evidence.sourceInspectionDate));
+
+    if (
+      evidence?.status !== "VERIFIED" ||
+      evidence.auditMethod !== "DIGITAL_TEXTBOOK_PDF_INSPECTION" ||
+      !validInspectionDate ||
+      !evidence.evidenceReference?.trim() ||
+      !evidence.disclaimer?.trim() ||
+      evidence.officialBoardEndorsement !== false
+    ) {
+      return {
+        eligible: false,
+        reason: "Curriculum source evidence is missing, incomplete, or not verified.",
+      };
+    }
+
     if (!requestedSubject || requestedSubject.trim() === "") {
       return { eligible: false, reason: "Subject is required for curriculum topic generation." };
     }
