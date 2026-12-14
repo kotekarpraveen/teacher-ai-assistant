@@ -54,7 +54,7 @@ describe("CurriculumProvenanceCard", () => {
     );
 
     expect(screen.getByTestId("provenance-unverified-badge").textContent).toContain("Source not verified");
-    expect(screen.getByText("Textbook not recorded")).toBeTruthy();
+    expect(screen.getByText("Not recorded")).toBeTruthy();
     expect(screen.getByText("Edition not recorded")).toBeTruthy();
     expect(screen.getByText("Chapter not recorded")).toBeTruthy();
     expect(screen.getByText("Printed pages: Not recorded")).toBeTruthy();
