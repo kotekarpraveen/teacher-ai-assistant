@@ -10,11 +10,12 @@ export interface AIProviderConfig {
 }
 
 export function createAIProvider(options?: AIProviderConfig): AIProvider {
+  const nodeEnv = process.env.NODE_ENV || "development";
   const providerType = (
-    options?.provider ||
-    process.env.AI_PROVIDER ||
-    "MOCK"
-  ).toUpperCase();
+    options?.provider ??
+    process.env.AI_PROVIDER ??
+    (nodeEnv === "production" ? "" : "MOCK")
+  ).trim().toUpperCase();
 
   if (providerType === "OPENAI") {
     const apiKey = options?.apiKey || process.env.OPENAI_API_KEY;
@@ -30,7 +31,18 @@ export function createAIProvider(options?: AIProviderConfig): AIProvider {
     });
   }
 
-  return new MockAIProvider();
+  if (providerType === "MOCK") {
+    if (nodeEnv === "production") {
+      throw new Error("MOCK AI provider is not permitted in production.");
+    }
+    return new MockAIProvider();
+  }
+
+  if (!providerType) {
+    throw new Error("AI_PROVIDER must be explicitly configured in production.");
+  }
+
+  throw new Error(`Unsupported AI_PROVIDER "${providerType}". Supported providers: OPENAI, MOCK (non-production only).`);
 }
 
 let defaultProvider: AIProvider = createAIProvider();
