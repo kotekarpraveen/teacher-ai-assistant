@@ -33,8 +33,9 @@ describe("CurriculumProvenanceCard", () => {
     render(<CurriculumProvenanceCard provenance={verifiedProvenance} />);
 
     expect(screen.getAllByTestId("provenance-verified-badge")[0].textContent).toContain("Source verified");
-    expect(screen.getByTestId("provenance-disclaimer-notice").textContent).toContain("not mean this resource is officially published");
-    expect(screen.getByTestId("provenance-disclaimer-notice").textContent).toContain("review generated material");
+    const disclaimer = screen.getAllByTestId("provenance-disclaimer-notice")[0];
+    expect(disclaimer.textContent).toContain("not mean this resource is officially published");
+    expect(disclaimer.textContent).toContain("review generated material");
   });
 
   it("shows missing metadata explicitly and never invents textbook defaults", () => {
