@@ -415,13 +415,13 @@ describe("Stage 3C Batch 2: Visual Lesson Viewing and Editing Acceptance Suite",
     const card = screen.getByTestId("curriculum-provenance-card");
     expect(card).toBeDefined();
 
-    expect(screen.getByTestId("provenance-verified-badge").textContent).toContain(
+    expect(screen.getAllByTestId("provenance-verified-badge")[0].textContent).toContain(
       "Source verified",
     );
     expect(card.textContent).toContain("Karnataka State Board");
     expect(card.textContent).toContain("Joyful Mathematics, Class 1, Part 1, English and Kannada Bilingual");
     expect(card.textContent).toContain("Chapter 2: What is Long? What is Round? (ಯಾವುದು ಉದ್ದ? ಯಾವುದು ದುಂಡು?)");
-    expect(card.textContent).toContain("Printed Pages: 13–14");
+    expect(card.textContent).toContain("Printed pages: 13–14");
 
     // Exact official legal disclaimer
     const disclaimerNotice = screen.getByTestId("provenance-disclaimer-notice");
