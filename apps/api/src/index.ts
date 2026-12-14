@@ -13,21 +13,36 @@ import { curriculumRouter } from "./routes/curriculum.routes";
 import { config } from "./utils/config";
 
 const app = express();
-
 const allowedOrigins = new Set(config.allowedOrigins);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Non-browser clients do not send Origin; browser origins must match exactly.
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.has(origin)) return callback(null, true);
-      return callback(new Error("Not allowed by CORS"));
+      if (!origin) return callback(null, false);
+      return callback(null, allowedOrigins.has(origin));
     },
     credentials: true,
     exposedHeaders: ["Content-Disposition"],
   }),
 );
+
+// SameSite=None cookies are needed when the frontend and API are on separate sites.
+// Require an allowlisted Origin for every state-changing browser/API request in production.
+// Native clients can send the configured frontend Origin explicitly.
+app.use((req, res, next) => {
+  if (config.nodeEnv !== "production" || ["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    next();
+    return;
+  }
+
+  const origin = req.get("Origin");
+  if (!origin || !allowedOrigins.has(origin)) {
+    res.status(403).json({ error: "A valid allowed Origin is required for this request." });
+    return;
+  }
+  next();
+});
+
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
@@ -45,7 +60,6 @@ app.get("/api/v1/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Generic error handler
 app.use(
   (
     err: unknown,
@@ -53,7 +67,6 @@ app.use(
     res: express.Response,
     _next: express.NextFunction,
   ) => {
-    // Keep implementation details and request data out of client responses.
     console.error(err instanceof Error ? err.message : "Unknown API error");
     res.status(500).json({ error: "Internal Server Error" });
   },
