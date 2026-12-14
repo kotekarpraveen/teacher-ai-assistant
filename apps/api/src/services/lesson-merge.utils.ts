@@ -6,7 +6,6 @@ import {
   PersistedSortingActivitySchema,
   PersistedSortingObjectSchema,
   type PersistedSortingDiagram,
-  type PersistedSortingObject,
 } from "@teacher-ai/contracts";
 import type { ServiceError } from "./lesson.service";
 
