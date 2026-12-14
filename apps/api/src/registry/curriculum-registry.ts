@@ -113,7 +113,7 @@ export class CurriculumRegistry {
     const evidence = entry.verification as VerificationEvidence | undefined;
     const validInspectionDate =
       typeof evidence?.sourceInspectionDate === "string" &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(evidence.sourceInspectionDate) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(evidence.sourceInspectionDate) &&
       !Number.isNaN(Date.parse(evidence.sourceInspectionDate));
 
     if (
