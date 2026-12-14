@@ -3,6 +3,7 @@ import {
   createAIProvider,
   MockAIProvider,
   OpenAIProvider,
+  FallbackAIProvider,
   setAIProvider,
   getAIProvider,
 } from "../packages/ai/index";
@@ -33,7 +34,18 @@ describe("AIProvider and Adapter Architecture", () => {
     );
   });
 
-  it("should instantiate OpenAIProvider when configured with an API key", () => {
+  it("should wrap OpenAIProvider with fallback when enabled by default", () => {
+    process.env.AI_FALLBACK_ENABLED = "true";
+    const provider = createAIProvider({
+      provider: "OPENAI",
+      apiKey: "sk-test-mock-key-12345",
+      model: "gpt-4o-mini",
+    });
+    expect(provider).toBeInstanceOf(FallbackAIProvider);
+  });
+
+  it("should return OpenAIProvider directly when fallback is disabled", () => {
+    process.env.AI_FALLBACK_ENABLED = "false";
     const provider = createAIProvider({
       provider: "OPENAI",
       apiKey: "sk-test-mock-key-12345",
