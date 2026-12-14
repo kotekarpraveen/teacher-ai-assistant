@@ -120,7 +120,7 @@ export default function DemoWorkspace() {
   const [generated, setGenerated] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const [editedBodies, setEditedBodies] = useState<string[]>([]);
-  const content = useMemo(() => (language === "English" ? englishContent : kannadaContent)[activeTool], [language, activeTool]);
+  const content = useMemo(() => (language === "English" ? englishContent : kannadaContent)[activeTool], [language, activeTool]);\n  const canGenerateSample = grade === "8" && subject === "Science";
 
   const generate = () => {
     setEditedTitle(content.title);
@@ -197,10 +197,10 @@ export default function DemoWorkspace() {
           <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
               <div><p className="text-xs font-bold uppercase tracking-wider text-violet-700">{tools.find((tool) => tool.id === activeTool)?.label}</p><h2 className="mt-1 text-xl font-bold">{generated ? "Review your sample output" : "Ready to create"}</h2><p className="mt-1 text-xs text-slate-500">{board} · Class {grade} · {subject} · {language}</p></div>
-              <button type="button" onClick={generate} className="min-h-11 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700">Generate sample</button>
+              <button type="button" onClick={generate} disabled={!canGenerateSample} className="min-h-11 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40">Generate sample</button>
             </div>
 
-            {generated ? (
+            {!canGenerateSample && <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">The current demo sample is available for Class 8 Science only. Classes 6–10 are shown for navigation, but other class/subject content has not yet been verified or added.</p>}\n\n            {generated ? (
               <div className="mt-5 space-y-4">
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900"><strong>Sample fallback preview.</strong> This is illustrative content for product demonstration, not live AI output or verified board-textbook material. Confirm facts against your prescribed textbook before classroom use.</div>
                 <label className="block text-xs font-semibold text-slate-600">Editable title<input value={currentTitle} onChange={(event) => setEditedTitle(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-semibold text-slate-900" /></label>
@@ -221,7 +221,7 @@ export default function DemoWorkspace() {
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-2xl">✦</div>
                 <h3 className="mt-4 text-lg font-bold">Create a {tools.find((tool) => tool.id === activeTool)?.label.toLowerCase()}</h3>
                 <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">Your sample will use the topic “{topic || "your selected topic"}”. Choose a board, class and language, then generate to review and edit the result.</p>
-                <button type="button" onClick={generate} className="mt-5 min-h-11 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">Generate sample output</button>
+                <button type="button" onClick={generate} disabled={!canGenerateSample} className="mt-5 min-h-11 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40">Generate sample output</button>
               </div>
             )}
           </section>
