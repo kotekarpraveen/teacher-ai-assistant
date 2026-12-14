@@ -15,6 +15,8 @@ export interface CreateGenerationRequestData {
 export interface UpdateGenerationRequestData {
   status?: string;
   resourceId?: string | null;
+  provider?: string;
+  model?: string;
   outputMetadata?: Prisma.InputJsonValue;
   errorCode?: string | null;
   errorMessage?: string | null;

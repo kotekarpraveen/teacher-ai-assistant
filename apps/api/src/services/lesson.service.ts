@@ -261,7 +261,12 @@ export class LessonService {
     await GenerationRequestRepository.update(genRequest.id, {
       status: "SUCCESS",
       resourceId: lesson.id,
-      outputMetadata: { qualityScore: qualityRes.score },
+      provider: result.provider,
+      model: result.model,
+      outputMetadata: {
+        qualityScore: qualityRes.score,
+        generationMode: result.provider === "MOCK_FALLBACK" ? "SAMPLE_FALLBACK" : "LIVE_OR_CONFIGURED_PROVIDER",
+      },
       latencyMs: result.latencyMs,
       inputTokens: result.inputTokens,
       outputTokens: result.outputTokens,
@@ -539,7 +544,12 @@ export class LessonService {
 
     await GenerationRequestRepository.update(genRequest.id, {
       status: "SUCCESS",
-      outputMetadata: { qualityScore: qualityRes.score },
+      provider: result.provider,
+      model: result.model,
+      outputMetadata: {
+        qualityScore: qualityRes.score,
+        generationMode: result.provider === "MOCK_FALLBACK" ? "SAMPLE_FALLBACK" : "LIVE_OR_CONFIGURED_PROVIDER",
+      },
       latencyMs: result.latencyMs,
       inputTokens: result.inputTokens,
       outputTokens: result.outputTokens,

@@ -169,12 +169,15 @@ export class QuizService {
 
     await GenerationRequestRepository.update(genRequest.id, {
       status: "COMPLETED",
+      provider: result.provider,
+      model: result.model,
       latencyMs: result.latencyMs,
       inputTokens: result.inputTokens,
       outputTokens: result.outputTokens,
       estimatedCost: result.estimatedCost,
       outputMetadata: {
         score: qualityRes.score,
+        generationMode: result.provider === "MOCK_FALLBACK" ? "SAMPLE_FALLBACK" : "LIVE_OR_CONFIGURED_PROVIDER",
         questionCount: validContent.questions.length,
         totalMarks: authoritativeTotalMarks,
       } as Prisma.InputJsonValue,
