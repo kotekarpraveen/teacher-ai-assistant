@@ -14,31 +14,21 @@ import { config } from "./utils/config";
 
 const app = express();
 
-const allowedOrigins = [
-  config.frontendUrl,
-  "https://teacher-ai-assistant.vercel.app",
-  "https://ai-teacher.apzelio.com"
-];
+const allowedOrigins = new Set(config.allowedOrigins);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, CURL)
+      // Non-browser clients do not send Origin; browser origins must match exactly.
       if (!origin) return callback(null, true);
-      // Accept exact matches or any subdomain of vercel.app
-      if (
-        allowedOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app')
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
+      if (allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
     exposedHeaders: ["Content-Disposition"],
-  })
+  }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoutes);
@@ -51,8 +41,7 @@ app.use("/api/v1/homeworks", homeworkRouter);
 app.use("/api/v1/content", contentRouter);
 app.use("/api/v1/curriculum", curriculumRouter);
 
-
-app.get("/api/v1/health", (req, res) => {
+app.get("/api/v1/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
@@ -64,7 +53,8 @@ app.use(
     res: express.Response,
     _next: express.NextFunction,
   ) => {
-    console.error(err);
+    // Keep implementation details and request data out of client responses.
+    console.error(err instanceof Error ? err.message : "Unknown API error");
     res.status(500).json({ error: "Internal Server Error" });
   },
 );
