@@ -27,6 +27,7 @@ import { HomeworkDetails } from "./pages/HomeworkDetails";
 import { EditHomework } from "./pages/EditHomework";
 import Library from "./pages/Library";
 import Profile from "./pages/Profile";
+import DemoWorkspace from "./pages/DemoWorkspace";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/demo" element={<DemoWorkspace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route element={<OnboardingRoute />}>

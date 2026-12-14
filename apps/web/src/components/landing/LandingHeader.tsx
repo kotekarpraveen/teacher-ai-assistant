@@ -65,7 +65,7 @@ export const LandingHeader = () => {
               </Link>
             ) : (
               <>
-                <Link to="/login">
+                <Link to="/demo">\n                  <Button variant="outline" size="md" className="min-h-[44px] px-4 font-medium text-violet-700">Try Demo</Button>\n                </Link>\n                <Link to="/login">
                   <Button
                     variant="outline"
                     size="md"
@@ -163,7 +163,7 @@ export const LandingHeader = () => {
               </Link>
             ) : (
               <>
-                <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link to="/demo" onClick={() => setIsMobileMenuOpen(false)}>\n                  <Button variant="outline" size="md" className="w-full min-h-[44px] text-violet-700">Try Demo</Button>\n                </Link>\n                <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)}>
                   <Button variant="ai" size="md" className="w-full min-h-[44px]">
                     Get Started Free
                   </Button>

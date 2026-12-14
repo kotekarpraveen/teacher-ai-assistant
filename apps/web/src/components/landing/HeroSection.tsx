@@ -57,7 +57,7 @@ export const HeroSection = () => {
                     Get Started Free
                   </Button>
                 </Link>
-                <a href="#generators" className="w-full sm:w-auto">
+                <Link to="/demo" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
                     size="lg"
@@ -65,7 +65,7 @@ export const HeroSection = () => {
                   >
                     Explore Sample Outputs
                   </Button>
-                </a>
+                </Link>
               </>
             )}
           </div>
