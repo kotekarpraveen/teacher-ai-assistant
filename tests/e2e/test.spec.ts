@@ -9,6 +9,7 @@ test("redirects unauthenticated user to login", async ({ page }) => {
     });
   });
 
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Login");
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
 });

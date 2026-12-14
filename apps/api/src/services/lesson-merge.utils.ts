@@ -2,8 +2,10 @@ import {
   LessonContentSchema,
   type LessonContent,
   type PartialLessonContent,
+  PersistedSortingDiagramSchema,
+  PersistedSortingActivitySchema,
+  PersistedSortingObjectSchema,
   type PersistedSortingDiagram,
-  type PersistedSortingObject,
 } from "@teacher-ai/contracts";
 import type { ServiceError } from "./lesson.service";
 
@@ -83,42 +85,43 @@ export function mergeLessonContent(
           const existingItemMap = new Map((existingSorting?.items || []).map((i) => [i.id, i]));
           mergedItems = incomingSorting.items.map((incItem) => {
             const exItem = existingItemMap.get(incItem.id);
-            return {
+            return PersistedSortingObjectSchema.parse({
               id: incItem.id,
-              nameEnglish: exItem?.nameEnglish ?? incItem.nameEnglish!,
-              nameKannada: exItem?.nameKannada ?? incItem.nameKannada!,
-              shapeCategory: exItem?.shapeCategory ?? incItem.shapeCategory!,
-              rolls: exItem?.rolls ?? incItem.rolls!,
-              slides: exItem?.slides ?? incItem.slides!,
+              nameEnglish: exItem?.nameEnglish ?? incItem.nameEnglish,
+              nameKannada: exItem?.nameKannada ?? incItem.nameKannada,
+              shapeCategory: exItem?.shapeCategory ?? incItem.shapeCategory,
+              rolls: exItem?.rolls ?? incItem.rolls,
+              slides: exItem?.slides ?? incItem.slides,
               perspectiveNote: incItem.perspectiveNote ?? exItem?.perspectiveNote,
               contextualObservation: incItem.contextualObservation ?? exItem?.contextualObservation,
               kannadaObservation: incItem.kannadaObservation ?? exItem?.kannadaObservation,
-            } as PersistedSortingObject;
+            });
           });
         }
 
         if (existingSorting || incomingSorting.title || incomingSorting.instructions) {
-          sortingActivity = {
-            title: incomingSorting.title ?? existingSorting?.title!,
-            instructions: incomingSorting.instructions ?? existingSorting?.instructions!,
-            kannadaInstructions: incomingSorting.kannadaInstructions ?? existingSorting?.kannadaInstructions ?? "",
-            items: mergedItems!,
-          };
+          sortingActivity = PersistedSortingActivitySchema.parse({
+            title: incomingSorting.title ?? existingSorting?.title,
+            instructions: incomingSorting.instructions ?? existingSorting?.instructions,
+            kannadaInstructions:
+              incomingSorting.kannadaInstructions ?? existingSorting?.kannadaInstructions ?? "",
+            items: mergedItems,
+          });
         }
       }
     }
 
     if (existingVisual || incomingVisual.concept || incomingVisual.shortExplanation) {
-      visualExplanation = {
+      visualExplanation = PersistedSortingDiagramSchema.parse({
         format: "SORTING_DIAGRAM",
-        concept: incomingVisual.concept ?? existingVisual?.concept!,
-        shortExplanation: incomingVisual.shortExplanation ?? existingVisual?.shortExplanation!,
+        concept: incomingVisual.concept ?? existingVisual?.concept,
+        shortExplanation: incomingVisual.shortExplanation ?? existingVisual?.shortExplanation,
         kannadaExplanation: incomingVisual.kannadaExplanation ?? existingVisual?.kannadaExplanation,
-        teacherGuidance: incomingVisual.teacherGuidance ?? existingVisual?.teacherGuidance!,
-        sortingActivity: sortingActivity!,
+        teacherGuidance: incomingVisual.teacherGuidance ?? existingVisual?.teacherGuidance,
+        sortingActivity,
         // PROVENANCE IMMUTABILITY: Retain server-owned DB provenance
-        provenance: existingVisual?.provenance!,
-      };
+        provenance: existingVisual?.provenance,
+      });
     }
   }
 
