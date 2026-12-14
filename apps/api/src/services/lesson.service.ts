@@ -164,7 +164,7 @@ export class LessonService {
         chapter: `Chapter ${curriculumEntry.textbook.chapterNumber}: ${curriculumEntry.textbook.chapterTitle}`,
         printedPages: curriculumEntry.textbook.printedPages,
         sourceEvidence: curriculumEntry.verification.evidenceReference,
-        verifiedAt: new Date().toISOString(),
+        verifiedAt: new Date(`${curriculumEntry.verification.sourceInspectionDate}T00:00:00.000Z`).toISOString(),
       };
 
       const hydratedVisual = hydrateVisualLesson(visualRes.data, provenance);
