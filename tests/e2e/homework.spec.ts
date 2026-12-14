@@ -267,7 +267,7 @@ test.describe("Homework Generation Flow", () => {
     await expect(createHwBtn).toBeVisible();
     await createHwBtn.click();
 
-    await expect(page.locator("h1")).toHaveText("Create AI Homework");
+    await expect(page.locator("h1")).toHaveText("Create AI Homework Assignment");
     await expect(page.getByTestId("homework-class-select")).toHaveValue("class-science-7");
   });
 });
