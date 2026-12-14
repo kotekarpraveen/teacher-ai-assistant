@@ -24,7 +24,7 @@ describe("CurriculumProvenanceCard", () => {
     expect(screen.getByText("Curiosity — Textbook of Science for Grade 8")).toBeTruthy();
     expect(screen.getByText("Reprint 2026–27")).toBeTruthy();
     expect(screen.getByText(/Chapter 1:/)).toBeTruthy();
-    expect(screen.getByText("1–8")).toBeTruthy();
+    expect(screen.getByText(/Printed pages:\s*1–8/)).toBeTruthy();
     expect(screen.queryByText(/Karnataka State Board — Class 1 Mathematics/)).toBeNull();
     expect(screen.queryByText(/Joyful Mathematics/)).toBeNull();
   });
