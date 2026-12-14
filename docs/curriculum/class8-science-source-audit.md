@@ -78,3 +78,13 @@ Therefore, Karnataka Class 8 Science entries remain pending official-hosted PDF 
 - Do not reproduce textbook prose, figures, or pages in the product. Store only allowed metadata and links.
 - Do not mark Chapter 7 or any Karnataka entry VERIFIED until its required evidence is inspected.
 
+
+### Chapter 7 follow-up check — 2026-12-14
+
+A second check confirmed that the official NCERT Grade 8 *Curiosity* portal exposes a Chapter 7 link. The expected direct PDF URL, https://ncert.nic.in/textbook/pdf/hecu107.pdf, still could not be opened by the available retrieval route during this follow-up. A secondary educational reference identifies the chapter as “Particulate Nature of Matter” and reports printed pages 98–115, but that secondary reference is not a substitute for direct inspection of the official PDF.
+
+Status therefore remains **Pending**: the portal link is confirmed, and the title/page range have secondary corroboration, but the official PDF's chapter heading, printed pagination, and Reprint 2026–27 imprint have not yet been directly inspected in this audit. Do not add a VERIFIED record on this evidence alone.
+
+- Official NCERT portal: https://ncert.nic.in/textbook.php?hecu1=4-13
+- Expected official PDF (retrieval unsuccessful): https://ncert.nic.in/textbook/pdf/hecu107.pdf
+- Secondary corroboration only: https://www.cmdlearn.com/learn/class-8-particulate-nature-of-matter-questions-with-answers/
