@@ -120,7 +120,8 @@ export default function DemoWorkspace() {
   const [generated, setGenerated] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const [editedBodies, setEditedBodies] = useState<string[]>([]);
-  const content = useMemo(() => (language === "English" ? englishContent : kannadaContent)[activeTool], [language, activeTool]);\n  const canGenerateSample = grade === "8" && subject === "Science";
+  const content = useMemo(() => (language === "English" ? englishContent : kannadaContent)[activeTool], [language, activeTool]);
+  const canGenerateSample = grade === "8" && subject === "Science";
 
   const generate = () => {
     setEditedTitle(content.title);
