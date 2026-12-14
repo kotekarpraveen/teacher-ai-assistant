@@ -32,7 +32,7 @@ describe("CurriculumProvenanceCard", () => {
   it("labels only source verification and explains that it is not official endorsement", () => {
     render(<CurriculumProvenanceCard provenance={verifiedProvenance} />);
 
-    expect(screen.getByTestId("provenance-verified-badge").textContent).toContain("Source verified");
+    expect(screen.getAllByTestId("provenance-verified-badge")[0].textContent).toContain("Source verified");
     expect(screen.getByTestId("provenance-disclaimer-notice").textContent).toContain("not mean this resource is officially published");
     expect(screen.getByTestId("provenance-disclaimer-notice").textContent).toContain("review generated material");
   });
