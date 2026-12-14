@@ -1,5 +1,5 @@
 import { deepFreeze } from "../utils/deep-freeze";
-import { CANONICAL_OBJECT_IDS, type CanonicalObjectId } from "@teacher-ai/contracts";
+import { CANONICAL_OBJECT_IDS, type CanonicalObjectId, type VisualFormatType } from "@teacher-ai/contracts";
 
 export interface TextbookCitation {
   title: string;
@@ -31,7 +31,7 @@ export interface VerifiedCurriculumEntry {
   verification: VerificationEvidence;
   pedagogicalConstraints: {
     targetAge: number;
-    format: string;
+    format: VisualFormatType;
     concepts: readonly string[];
     canonicalObjects?: readonly CanonicalObjectId[];
   };
@@ -74,10 +74,10 @@ export const VERIFIED_CURRICULUM_REGISTRY: Record<string, Readonly<VerifiedCurri
 });
 
 const normalize = (value: string): string =>
-  value.trim().toLowerCase().replace(/\\s+/g, " ");
+  value.trim().toLowerCase().replace(/\s+/g, " ");
 
 const normalizeGrade = (grade: string): string =>
-  normalize(grade).replace(/^(grade|class)\\s*/, "");
+  normalize(grade).replace(/^(grade|class)\s*/, "");
 
 const normalizeSubject = (subject: string): string => {
   const value = normalize(subject);
