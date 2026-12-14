@@ -1,6 +1,7 @@
 import type { AIProvider } from "../types";
 import { MockAIProvider } from "./mockProvider";
 import { OpenAIProvider, type OpenAIProviderOptions } from "./openaiProvider";
+import { FallbackAIProvider } from "./fallbackProvider";
 
 export interface AIProviderConfig {
   provider?: "MOCK" | "OPENAI" | string;
@@ -23,11 +24,14 @@ export function createAIProvider(options?: AIProviderConfig): AIProvider {
         "OPENAI_API_KEY is required when AI_PROVIDER is set to OPENAI",
       );
     }
-    return new OpenAIProvider({
+    const liveProvider = new OpenAIProvider({
       apiKey,
       model: options?.model || process.env.OPENAI_MODEL || "gpt-4o-mini",
       baseUrl: options?.baseUrl,
     });
+    return process.env.AI_FALLBACK_ENABLED === "false"
+      ? liveProvider
+      : new FallbackAIProvider(liveProvider, new MockAIProvider());
   }
 
   return new MockAIProvider();
@@ -43,4 +47,4 @@ export function setAIProvider(provider: AIProvider): void {
   defaultProvider = provider;
 }
 
-export { MockAIProvider, OpenAIProvider, type OpenAIProviderOptions };
+export { MockAIProvider, OpenAIProvider, FallbackAIProvider, type OpenAIProviderOptions };
