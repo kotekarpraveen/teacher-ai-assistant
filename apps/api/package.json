@@ -1,0 +1,37 @@
+{
+  "name": "@teacher-ai/api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --external:@prisma/client --external:argon2 --external:pdfkit --external:express --external:cors --external:cookie-parser --external:jsonwebtoken --external:zod --outfile=dist/index.js",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "backfill:content": "tsx src/scripts/backfill-content.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "@teacher-ai/ai": "workspace:*",
+    "@teacher-ai/contracts": "workspace:*",
+    "argon2": "^0.45.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^4.19.0",
+    "jsonwebtoken": "^9.0.3",
+    "pdfkit": "^0.20.2",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/pdfkit": "^0.17.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.1",
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0",
+    "esbuild": "^0.25.0"
+  }
+}
