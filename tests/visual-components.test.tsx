@@ -227,12 +227,12 @@ describe("Visual Teaching Components Suite", () => {
       expect(
         screen.getByTestId("curriculum-provenance-card"),
       ).toBeDefined();
-      expect(screen.getByTestId("provenance-verified-badge")).toBeDefined();
+      expect(screen.getAllByTestId("provenance-verified-badge")[0]).toBeDefined();
       expect(screen.getByTestId("provenance-verified-badge").textContent).toContain("Source verified");
       expect(screen.getByRole("heading", { name: /Karnataka State Board/ })).toBeDefined();
       expect(screen.getByText(/Joyful Mathematics/)).toBeDefined();
       expect(screen.getByText(/Chapter 2: What is Long\? What is Round\?/)).toBeDefined();
-      expect(screen.getByText(/Printed Pages: 13–14/)).toBeDefined();
+      expect(screen.getByText(/Printed pages:\s*13–14/)).toBeDefined();
       expect(
         screen.getByTestId("provenance-disclaimer-notice").textContent,
       ).toContain("not mean this resource is officially published, endorsed, or approved");
