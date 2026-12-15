@@ -2,7 +2,6 @@ import type {
   GenerateWorksheetRequest,
   UpdateWorksheetRequest,
   WorksheetDTO,
-  ResourceProvenance,
 } from "@teacher-ai/contracts";
 import {
   getAIProvider,
