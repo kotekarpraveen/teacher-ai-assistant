@@ -16,7 +16,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
-import { resolveResourceProvenance, unverifiedResourceProvenance } from "./resource-provenance";
+import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -67,7 +67,6 @@ export class WorksheetService {
       },
       profile,
     );
-    if (data.curriculumTopicId) context.curriculumTopicId = data.curriculumTopicId;
 
     const provider = getAIProvider();
     const promptVersion = "worksheet/generate.v1";
@@ -339,7 +338,7 @@ export class WorksheetService {
     subject: string;
     topic: string;
     curriculumBoard?: string | null;
-    provenance?: ResourceProvenance | null;
+    provenance?: unknown;
     difficulty: string;
     estimatedTimeMinutes: number;
     instructions?: string | null;
@@ -370,7 +369,7 @@ export class WorksheetService {
       subject: raw.subject,
       topic: raw.topic,
       curriculumBoard: raw.curriculumBoard || null,
-      provenance: raw.provenance || unverifiedResourceProvenance(raw.curriculumBoard),
+      provenance: readResourceProvenance(raw.provenance, raw.curriculumBoard),
       difficulty: raw.difficulty,
       estimatedTimeMinutes: raw.estimatedTimeMinutes,
       instructions: raw.instructions || null,
