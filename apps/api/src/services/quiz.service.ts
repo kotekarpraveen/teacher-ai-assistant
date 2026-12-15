@@ -16,7 +16,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
-import { resolveResourceProvenance, unverifiedResourceProvenance } from "./resource-provenance";
+import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -67,7 +67,6 @@ export class QuizService {
       },
       profile,
     );
-    if (data.curriculumTopicId) context.curriculumTopicId = data.curriculumTopicId;
 
     const provider = getAIProvider();
     const promptVersion = "quiz/generate.v1";
@@ -353,7 +352,7 @@ export class QuizService {
     subject: string;
     topic: string;
     curriculumBoard?: string | null;
-    provenance?: ResourceProvenance | null;
+    provenance?: unknown;
     difficulty: string;
     durationMinutes: number;
     totalMarks: number;
@@ -386,7 +385,7 @@ export class QuizService {
       subject: raw.subject,
       topic: raw.topic,
       curriculumBoard: raw.curriculumBoard || null,
-      provenance: raw.provenance || unverifiedResourceProvenance(raw.curriculumBoard),
+      provenance: readResourceProvenance(raw.provenance, raw.curriculumBoard),
       difficulty: raw.difficulty,
       durationMinutes: raw.durationMinutes,
       totalMarks: raw.totalMarks,
