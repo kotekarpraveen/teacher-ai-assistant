@@ -41,6 +41,12 @@ export function resolveResourceProvenance(args: {
     throw error;
   }
 
+  if (!args.targetClass.curriculumBoard?.trim()) {
+    const error = new Error("A curriculum board must be selected before source verification can be attached.");
+    Object.assign(error, { statusCode: 400 });
+    throw error;
+  }
+
   const eligibility = CurriculumRegistry.validateClassEligibility(
     entry,
     args.targetClass,
