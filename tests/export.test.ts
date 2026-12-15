@@ -215,6 +215,73 @@ describe("PDF Export Renderers & Utilities", () => {
     expect(answerKeyBuffer.toString("utf-8", 0, 5)).toBe("%PDF-");
   });
 
+
+  it("includes source provenance and review disclaimer in worksheet and quiz PDFs", async () => {
+    const provenance = {
+      sourceVerificationStatus: "VERIFIED",
+      curriculumBoard: "CBSE",
+      textbook: "Curiosity",
+      edition: "2025",
+      chapter: "Chapter 7: Particulate Nature of Matter",
+      printedPages: "98-115",
+      sourceEvidence: "Official textbook PDF inspected",
+      sourceInspectedAt: "2026-11-04",
+      generatedContentReviewStatus: "NOT_REVIEWED",
+      disclaimer: "Verified source does not verify AI-generated content.",
+    };
+    const worksheet: any = {
+      title: "Matter Worksheet",
+      subject: "Science",
+      topic: "Matter",
+      questions: [],
+      provenance,
+    };
+    const quiz: any = {
+      title: "Matter Quiz",
+      subject: "Science",
+      topic: "Matter",
+      questions: [],
+      provenance,
+    };
+
+    for (const mode of ["student", "answer-key"] as const) {
+      const worksheetText = extractPdfText(await renderWorksheetPdf(worksheet, mode));
+      const quizText = extractPdfText(await renderQuizPdf(quiz, mode));
+
+      for (const pdfText of [worksheetText, quizText]) {
+        expect(pdfText).toContain("Source & Verification");
+        expect(pdfText).toContain("Curriculum source: Verified");
+        expect(pdfText).toContain("CBSE");
+        expect(pdfText).toContain("Curiosity");
+        expect(pdfText).toContain("Chapter 7: Particulate Nature of Matter");
+        expect(pdfText).toContain("Official textbook PDF inspected");
+        expect(pdfText).toContain("Not yet teacher reviewed");
+        expect(pdfText).toContain("Verified source does not verify AI-generated content.");
+      }
+    }
+  });
+
+  it("labels missing legacy PDF provenance as not yet verified", async () => {
+    const worksheetText = extractPdfText(await renderWorksheetPdf({
+      title: "Legacy Worksheet",
+      subject: "Science",
+      topic: "Matter",
+      questions: [],
+    } as any));
+    const quizText = extractPdfText(await renderQuizPdf({
+      title: "Legacy Quiz",
+      subject: "Science",
+      topic: "Matter",
+      questions: [],
+    } as any));
+
+    for (const pdfText of [worksheetText, quizText]) {
+      expect(pdfText).toContain("Curriculum source: Not yet verified");
+      expect(pdfText).toContain("No source evidence is recorded for this resource.");
+      expect(pdfText).toContain("Not yet teacher reviewed");
+    }
+  });
+
   it("renders Homework PDF with valid PDF binary signature (%PDF-)", async () => {
     const mockHomework: any = {
       title: "Algebraic Equations Homework Assignment",
