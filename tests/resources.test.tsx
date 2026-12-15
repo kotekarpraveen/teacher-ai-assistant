@@ -9,11 +9,24 @@ import {
   QuizExportModal,
   WorksheetExportModal,
   UnsavedChangesDialog,
+  ResourceProvenancePanel,
 } from "../apps/web/src/components/resources";
 
 describe("Resource Workflow Components", () => {
   afterEach(() => {
     cleanup();
+  });
+
+
+  describe("ResourceProvenancePanel", () => {
+    it("renders a safe unverified state when legacy resource provenance is missing", () => {
+      render(<ResourceProvenancePanel provenance={undefined} />);
+
+      expect(screen.getByTestId("resource-provenance")).toBeDefined();
+      expect(screen.getByTestId("source-verification-status").textContent).toContain("Not yet verified");
+      expect(screen.getByText(/No source evidence is recorded/)).toBeDefined();
+      expect(screen.getByText("Not yet teacher reviewed")).toBeDefined();
+    });
   });
 
   describe("ResourceHeader", () => {
