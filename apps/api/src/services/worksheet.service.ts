@@ -2,6 +2,7 @@ import type {
   GenerateWorksheetRequest,
   UpdateWorksheetRequest,
   WorksheetDTO,
+  ResourceProvenance,
 } from "@teacher-ai/contracts";
 import {
   getAIProvider,
@@ -15,6 +16,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { resolveResourceProvenance, unverifiedResourceProvenance } from "./resource-provenance";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -46,6 +48,14 @@ export class WorksheetService {
 
     const profile = await TeacherService.getProfileByUserId(teacherId);
 
+    const provenance = resolveResourceProvenance({
+      curriculumTopicId: data.curriculumTopicId,
+      targetClass: { grade: targetClass.grade, curriculumBoard: targetClass.curriculumBoard },
+      teacherProfile: profile,
+      subject: data.subject,
+      topic: data.topic,
+    });
+
     const context = WorksheetContextBuilder.buildContext(
       data,
       {
@@ -57,6 +67,7 @@ export class WorksheetService {
       },
       profile,
     );
+    if (data.curriculumTopicId) context.curriculumTopicId = data.curriculumTopicId;
 
     const provider = getAIProvider();
     const promptVersion = "worksheet/generate.v1";
@@ -188,6 +199,7 @@ export class WorksheetService {
             subject: validContent.subject,
             topic: validContent.topic,
             curriculumBoard: targetClass.curriculumBoard,
+            provenance: provenance as unknown as Prisma.InputJsonValue,
             difficulty: data.difficulty || "MEDIUM",
             estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
             instructions: validContent.instructions || null,
@@ -327,6 +339,7 @@ export class WorksheetService {
     subject: string;
     topic: string;
     curriculumBoard?: string | null;
+    provenance?: ResourceProvenance | null;
     difficulty: string;
     estimatedTimeMinutes: number;
     instructions?: string | null;
@@ -357,6 +370,7 @@ export class WorksheetService {
       subject: raw.subject,
       topic: raw.topic,
       curriculumBoard: raw.curriculumBoard || null,
+      provenance: raw.provenance || unverifiedResourceProvenance(raw.curriculumBoard),
       difficulty: raw.difficulty,
       estimatedTimeMinutes: raw.estimatedTimeMinutes,
       instructions: raw.instructions || null,
