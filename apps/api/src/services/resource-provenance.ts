@@ -1,4 +1,4 @@
-import type { ResourceProvenance } from "@teacher-ai/contracts";
+import { ResourceProvenanceSchema, type ResourceProvenance } from "@teacher-ai/contracts";
 import { CurriculumRegistry } from "../registry/curriculum-registry";
 
 export interface CurriculumTarget {
@@ -72,4 +72,12 @@ export function resolveResourceProvenance(args: {
     generatedContentReviewStatus: "NOT_REVIEWED",
     disclaimer: entry.verification.disclaimer,
   };
+}
+
+export function readResourceProvenance(
+  value: unknown,
+  curriculumBoard: string | null | undefined,
+): ResourceProvenance {
+  const parsed = ResourceProvenanceSchema.safeParse(value);
+  return parsed.success ? parsed.data : unverifiedResourceProvenance(curriculumBoard);
 }
