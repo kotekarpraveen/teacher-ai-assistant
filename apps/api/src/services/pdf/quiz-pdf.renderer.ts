@@ -27,6 +27,7 @@ export interface QuizPdfData {
   totalMarks?: number | null;
   instructions?: string | null;
   class?: { id: string; name: string } | null;
+  questions: QuizQuestionPdfData[];
   provenance?: {
     sourceVerificationStatus: string;
     curriculumBoard?: string | null;
