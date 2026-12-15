@@ -27,6 +27,7 @@ export interface WorksheetPdfData {
   estimatedTimeMinutes?: number | null;
   instructions?: string | null;
   class?: { id: string; name: string } | null;
+  questions: WorksheetQuestionPdfData[];
   provenance?: {
     sourceVerificationStatus: string;
     curriculumBoard?: string | null;
