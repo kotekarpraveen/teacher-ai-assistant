@@ -2,7 +2,6 @@ import type {
   GenerateQuizRequest,
   UpdateQuizRequest,
   QuizDTO,
-  ResourceProvenance,
 } from "@teacher-ai/contracts";
 import {
   getAIProvider,
