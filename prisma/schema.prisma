@@ -102,6 +102,7 @@ model Lesson {
   subject             String
   topic               String
   curriculumBoard     String?
+  provenance          Json?
   difficulty          String             @default("MEDIUM")
   durationMinutes     Int                @default(40)
   status              String             @default("DRAFT")
@@ -128,6 +129,7 @@ model Worksheet {
   subject             String
   topic               String
   curriculumBoard     String?
+  provenance          Json?
   difficulty          String              @default("MEDIUM")
   estimatedTimeMinutes Int                @default(30)
   instructions        String?
