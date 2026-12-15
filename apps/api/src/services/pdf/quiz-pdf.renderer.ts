@@ -28,6 +28,18 @@ export interface QuizPdfData {
   instructions?: string | null;
   class?: { id: string; name: string } | null;
   questions: QuizQuestionPdfData[];
+  provenance?: {
+    sourceVerificationStatus: string;
+    curriculumBoard?: string | null;
+    textbook?: string | null;
+    edition?: string | null;
+    chapter?: string | null;
+    printedPages?: string | null;
+    sourceEvidence?: string | null;
+    sourceInspectedAt?: string | null;
+    generatedContentReviewStatus: string;
+    disclaimer: string;
+  } | null;
 }
 
 export type QuizExportMode = "student" | "answer-key";
@@ -191,6 +203,41 @@ export async function renderQuizPdf(
       doc.moveDown(0.3);
     }
   });
+
+
+  // Source provenance is included in both student and teacher exports.
+  renderSectionTitle(doc, "Source & Verification");
+  const provenance = quiz.provenance;
+  const verified = provenance?.sourceVerificationStatus === "VERIFIED";
+  doc
+    .fontSize(9)
+    .font("Helvetica-Bold")
+    .fillColor(verified ? "#047857" : "#B45309")
+    .text(`Curriculum source: ${verified ? "Verified" : "Not yet verified"}`);
+  doc
+    .fontSize(8.5)
+    .font("Helvetica")
+    .fillColor("#334155");
+  if (verified) {
+    doc.text(`Board: ${provenance?.curriculumBoard || "Not recorded"}`);
+    doc.text(`Textbook: ${provenance?.textbook || "Not recorded"}`);
+    doc.text(`Edition: ${provenance?.edition || "Not recorded"}`);
+    doc.text(`Chapter: ${provenance?.chapter || "Not recorded"}`);
+    doc.text(`Printed pages: ${provenance?.printedPages || "Not recorded"}`);
+    doc.text(`Source inspected: ${provenance?.sourceInspectedAt || "Date not recorded"}`);
+    doc.text(`Evidence: ${provenance?.sourceEvidence || "Not recorded"}`, { width: doc.page.width - 90, lineGap: 2 });
+  } else {
+    doc.text(provenance?.sourceEvidence || "No source evidence is recorded for this resource.", { width: doc.page.width - 90, lineGap: 2 });
+  }
+  doc.moveDown(0.3);
+  doc
+    .font("Helvetica-Bold")
+    .fillColor("#334155")
+    .text(`Generated content review: ${provenance?.generatedContentReviewStatus === "TEACHER_REVIEWED" ? "Teacher reviewed" : "Not yet teacher reviewed"}`);
+  doc
+    .font("Helvetica")
+    .fillColor("#64748B")
+    .text(provenance?.disclaimer || "AI-generated content is a draft for teacher review. No textbook source or official board approval is claimed.", { width: doc.page.width - 90, lineGap: 2 });
 
   addDocumentFooters(doc);
   return streamToBuffer(doc);

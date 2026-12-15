@@ -15,6 +15,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -45,6 +46,14 @@ export class QuizService {
     }
 
     const profile = await TeacherService.getProfileByUserId(teacherId);
+
+    const provenance = resolveResourceProvenance({
+      curriculumTopicId: data.curriculumTopicId,
+      targetClass: { grade: targetClass.grade, curriculumBoard: targetClass.curriculumBoard },
+      teacherProfile: profile,
+      subject: data.subject,
+      topic: data.topic,
+    });
 
     const context = QuizContextBuilder.buildContext(
       data,
@@ -192,6 +201,7 @@ export class QuizService {
             subject: validContent.subject,
             topic: validContent.topic,
             curriculumBoard: targetClass.curriculumBoard,
+            provenance: provenance as unknown as Prisma.InputJsonValue,
             difficulty: data.difficulty || "MEDIUM",
             durationMinutes: validContent.durationMinutes || data.durationMinutes || 20,
             totalMarks: authoritativeTotalMarks,
@@ -341,6 +351,7 @@ export class QuizService {
     subject: string;
     topic: string;
     curriculumBoard?: string | null;
+    provenance?: unknown;
     difficulty: string;
     durationMinutes: number;
     totalMarks: number;
@@ -373,6 +384,7 @@ export class QuizService {
       subject: raw.subject,
       topic: raw.topic,
       curriculumBoard: raw.curriculumBoard || null,
+      provenance: readResourceProvenance(raw.provenance, raw.curriculumBoard),
       difficulty: raw.difficulty,
       durationMinutes: raw.durationMinutes,
       totalMarks: raw.totalMarks,

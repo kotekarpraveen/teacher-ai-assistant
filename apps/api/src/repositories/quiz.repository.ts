@@ -21,6 +21,7 @@ export interface CreateQuizData {
   subject: string;
   topic: string;
   curriculumBoard?: string | null;
+  provenance?: Prisma.InputJsonValue;
   difficulty?: string;
   durationMinutes?: number;
   totalMarks?: number;
@@ -96,6 +97,7 @@ export class QuizRepository {
         subject: data.subject,
         topic: data.topic,
         curriculumBoard: data.curriculumBoard || null,
+        provenance: data.provenance,
         difficulty: data.difficulty || "MEDIUM",
         durationMinutes: data.durationMinutes || 20,
         totalMarks: calculatedMarks,

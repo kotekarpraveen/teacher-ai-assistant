@@ -4,3 +4,4 @@ export * from "./ResourceMetadata";
 export * from "./QuizExportModal";
 export * from "./WorksheetExportModal";
 export * from "./UnsavedChangesDialog";
+export * from "./ResourceProvenancePanel";

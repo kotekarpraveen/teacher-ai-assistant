@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ResourceProvenance } from "./lesson";
 
 export const QuestionTypeEnum = z.enum([
   "MULTIPLE_CHOICE",
@@ -68,6 +69,7 @@ export const GenerateWorksheetRequestSchema = z.object({
   estimatedTimeMinutes: z.number().int().positive().optional().default(30),
   curriculumBoard: z.string().optional(),
   teacherInstructions: z.string().optional(),
+  curriculumTopicId: z.string().optional(),
 });
 export type GenerateWorksheetRequest = z.infer<
   typeof GenerateWorksheetRequestSchema
@@ -121,6 +123,7 @@ export interface WorksheetDTO {
   subject: string;
   topic: string;
   curriculumBoard: string | null;
+  provenance: ResourceProvenance;
   difficulty: string;
   estimatedTimeMinutes: number;
   instructions: string | null;

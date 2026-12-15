@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ResourceProvenance } from "./lesson";
 import { QuestionTypeEnum, type QuestionType } from "./worksheet";
 
 export const QuizDifficultyEnum = z.enum(["EASY", "MEDIUM", "HARD"]);
@@ -60,6 +61,7 @@ export const GenerateQuizRequestSchema = z.object({
   durationMinutes: z.number().int().positive().optional().default(20),
   curriculumBoard: z.string().optional(),
   teacherInstructions: z.string().optional(),
+  curriculumTopicId: z.string().optional(),
 });
 export type GenerateQuizRequest = z.infer<typeof GenerateQuizRequestSchema>;
 
@@ -109,6 +111,7 @@ export interface QuizDTO {
   subject: string;
   topic: string;
   curriculumBoard: string | null;
+  provenance: ResourceProvenance;
   difficulty: string;
   durationMinutes: number;
   totalMarks: number;

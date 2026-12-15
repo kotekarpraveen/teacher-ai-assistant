@@ -15,6 +15,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -45,6 +46,14 @@ export class WorksheetService {
     }
 
     const profile = await TeacherService.getProfileByUserId(teacherId);
+
+    const provenance = resolveResourceProvenance({
+      curriculumTopicId: data.curriculumTopicId,
+      targetClass: { grade: targetClass.grade, curriculumBoard: targetClass.curriculumBoard },
+      teacherProfile: profile,
+      subject: data.subject,
+      topic: data.topic,
+    });
 
     const context = WorksheetContextBuilder.buildContext(
       data,
@@ -188,6 +197,7 @@ export class WorksheetService {
             subject: validContent.subject,
             topic: validContent.topic,
             curriculumBoard: targetClass.curriculumBoard,
+            provenance: provenance as unknown as Prisma.InputJsonValue,
             difficulty: data.difficulty || "MEDIUM",
             estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
             instructions: validContent.instructions || null,
@@ -327,6 +337,7 @@ export class WorksheetService {
     subject: string;
     topic: string;
     curriculumBoard?: string | null;
+    provenance?: unknown;
     difficulty: string;
     estimatedTimeMinutes: number;
     instructions?: string | null;
@@ -357,6 +368,7 @@ export class WorksheetService {
       subject: raw.subject,
       topic: raw.topic,
       curriculumBoard: raw.curriculumBoard || null,
+      provenance: readResourceProvenance(raw.provenance, raw.curriculumBoard),
       difficulty: raw.difficulty,
       estimatedTimeMinutes: raw.estimatedTimeMinutes,
       instructions: raw.instructions || null,

@@ -75,6 +75,24 @@ export const LessonProvenanceSchema = z.object({
 });
 export type LessonProvenance = z.infer<typeof LessonProvenanceSchema>;
 
+/**
+ * Source provenance is separate from review of AI-generated questions.
+ * A verified textbook reference never implies that generated content is verified.
+ */
+export const ResourceProvenanceSchema = z.object({
+  sourceVerificationStatus: VerificationStatusEnum,
+  curriculumBoard: z.string().nullable(),
+  textbook: z.string().nullable(),
+  edition: z.string().nullable(),
+  chapter: z.string().nullable(),
+  printedPages: z.string().nullable(),
+  sourceEvidence: z.string(),
+  sourceInspectedAt: z.string().date().nullable(),
+  generatedContentReviewStatus: z.enum(["NOT_REVIEWED", "TEACHER_REVIEWED"]),
+  disclaimer: z.string(),
+});
+export type ResourceProvenance = z.infer<typeof ResourceProvenanceSchema>;
+
 export const DuplicationMetadataSchema = z.object({
   duplicatedFromId: z.string().uuid(),
   duplicatedAt: z.string().datetime(),

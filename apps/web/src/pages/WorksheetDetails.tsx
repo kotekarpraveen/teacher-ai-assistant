@@ -8,6 +8,7 @@ import {
   ResourceActions,
   ResourceMetadata,
   WorksheetExportModal,
+  ResourceProvenancePanel,
 } from "../components/resources";
 
 export const WorksheetDetails: React.FC = () => {
@@ -145,6 +146,8 @@ export const WorksheetDetails: React.FC = () => {
           />
         }
       />
+
+      <ResourceProvenancePanel provenance={worksheet.provenance} />
 
       {/* Instructions */}
       {worksheet.instructions && (
