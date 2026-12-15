@@ -23,6 +23,7 @@ export interface CreateWorksheetData {
   subject: string;
   topic: string;
   curriculumBoard?: string | null;
+  provenance?: Prisma.InputJsonValue;
   difficulty?: string;
   estimatedTimeMinutes?: number;
   instructions?: string | null;
@@ -91,6 +92,7 @@ export class WorksheetRepository {
         subject: data.subject,
         topic: data.topic,
         curriculumBoard: data.curriculumBoard || null,
+        provenance: data.provenance,
         difficulty: data.difficulty || "MEDIUM",
         estimatedTimeMinutes: data.estimatedTimeMinutes || 30,
         instructions: data.instructions || null,
