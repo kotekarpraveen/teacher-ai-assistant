@@ -1,0 +1,147 @@
+# Teacher AI Assistant — Project Memory
+
+> **Purpose:** This file is the durable project handover for future ChatGPT sessions and contributors.
+> **Last verified:** 2026-12-20
+> **Repository:** https://github.com/kotekarpraveen/teacher-ai-assistant
+> **Default branch:** `main`
+> **Current work branch:** `feat/common-ai-generation-pipeline`
+
+## 1. Product vision
+
+Build a reliable, reusable AI teaching assistant for teachers, with curriculum-aware workflows and teacher-controlled outputs. The product should help teachers plan, prepare, teach, practise, assess, analyse and improve.
+
+## 2. Agreed MVP product decisions
+
+- Target users: teachers handling both Karnataka State Board and CBSE.
+- Target classes: Classes 6–10.
+- Initial verified curriculum demonstration: CBSE, Class 8, Science, English.
+- Curriculum approach: structure for Classes 6–10; only publish curriculum content as verified when supported by reviewed source evidence.
+- Knowledge sources: official curriculum/textbook material plus teacher uploads.
+- Initial UI languages: English and Kannada.
+- Platform: responsive web application for mobile and laptop.
+- Access: login plus a restricted Try Demo experience; demo users cannot persist saved work.
+- Demo behaviour: live AI where configured, with a reliable sample fallback for demonstration.
+- MVP content workflows: lessons, worksheets, quizzes, homework, answer keys, content library, PDF export and basic analytics.
+
+## 3. Engineering principles
+
+1. Trust and reliability before feature count.
+2. Keep AI provider credentials and calls server-side.
+3. Reuse shared contracts, validators, safety checks and generation infrastructure.
+4. Treat model output as untrusted until parsed and validated against runtime schemas.
+5. Do not silently repair malformed model output or save unvalidated content as successful.
+6. Curriculum verification and provenance must be server-authoritative and traceable to reviewed source evidence.
+7. Preserve existing working features and avoid parallel/duplicate implementations.
+8. Add regression tests for bug fixes and new shared infrastructure.
+9. Keep secrets, environment files and private keys out of Git.
+10. Never claim CI or tests passed unless the relevant run actually reports success.
+
+## 4. Architecture overview
+
+- Monorepo with `apps/web`, `apps/api`, shared packages and tests.
+- Web: React/Vite.
+- API: Node.js/Express.
+- Persistence: Prisma with PostgreSQL.
+- Shared packages include contracts, AI, validation and configuration.
+- AI generation is accessed through a server-side `AIProvider` abstraction.
+- AI resource workflows currently include lesson, worksheet, quiz and homework generation services.
+- Generation requests are recorded through `GenerationRequestRepository`.
+
+## 5. Important repository history and current work
+
+### Previously completed / recorded
+
+- Security-hardening PR #1 was merged.
+- CI workflow repair was merged.
+- Predictable hard-coded production JWT secret was removed.
+- Environment files and private key files are covered by `.gitignore`.
+- CI workflow is intended to run lint, type-check, unit tests, build and E2E tests.
+- PR #2 (lesson merge lint / Zod validation work) was subsequently reported merged.
+- Existing curriculum provenance work is being developed in PRs #14 and #15.
+- PR #15 introduces shared resource provenance resolution and lesson provenance integration, along with shared model JSON parsing and content-safety checks. Confirm current PR/base status in GitHub before changing or merging the stack.
+
+### Current AI generation pipeline work
+
+- Branch: `feat/common-ai-generation-pipeline`.
+- Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16).
+- PR #16 was created against `feat/unified-resource-provenance-engine` as a stacked PR based on the provenance work in PR #15.
+- Added `packages/ai/src/pipeline/generationPipeline.ts`.
+- Exported the pipeline from `packages/ai/index.ts`.
+- Added `tests/ai-generation-pipeline.test.ts`.
+- Pipeline stages: provider execution → parsed output → schema validation → safety validation → educational quality validation.
+- Typed failure stages: `PROVIDER_ERROR`, `MALFORMED_JSON`, `SCHEMA_VALIDATION_FAILED`, `SAFETY_VIOLATION`, `QUALITY_CHECK_FAILED`.
+- Provider retry/fallback policy deliberately remains inside the configured AI provider; the shared pipeline owns the common post-generation trust boundary.
+- Eight tests were added to cover successful generation and the pipeline failure gates.
+- **Verification caveat:** at the last check on 2026-12-20, GitHub had not reported a workflow run or commit status for the PR #16 head commit. Do not describe the changes as CI-passing until a real successful run is visible.
+
+## 6. Next work — do in this order
+
+### Priority 1: Validate the current PR stack
+
+- Check live status, base/head branches, mergeability and CI for PRs #14, #15 and #16.
+- Respect the stacked dependency order. Do not merge #16 ahead of its required base changes.
+- Run or wait for repository CI; resolve all lint, type-check, unit, build and E2E failures.
+- Review the pipeline tests and types against the actual package configuration.
+
+### Priority 2: Integrate the pipeline into all generation services
+
+Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPipeline`, preserving resource-specific validation rules and lesson visual validation/provenance behaviour.
+
+### Priority 3: Centralize generation tracking
+
+- Keep request creation and completion/failure updates consistent.
+- Map typed pipeline stages to stable generation error codes.
+- Record actual provider/model, latency, token usage, estimated cost, quality metadata and resource ID where available.
+- Ensure exceptions in tracking do not accidentally turn failed generation into a successful resource.
+- Review transactional ordering so a generation is not marked successful before its resource persistence succeeds.
+
+### Priority 4: Provider resilience
+
+- Inspect the existing provider abstraction and fallback implementation before adding anything.
+- Add bounded retries only for transient, retryable failures.
+- Avoid retrying validation/safety failures as if they were provider outages.
+- Track the actual provider/model that produced the accepted result.
+- Add tests for timeout, rate-limit, invalid response, fallback success and all-providers-failed scenarios.
+
+### Priority 5: Quality and operational visibility
+
+- Add integration tests across all four resource types.
+- Add generation status visibility and useful teacher-safe error messages.
+- Add observability for latency, failure stage, provider/model and cost.
+- Keep safety checks contextual and age-appropriate; a keyword scan is only a coarse baseline, not a complete moderation system.
+
+## 7. Open decisions / items to verify
+
+- Current live status and CI results for PRs #14, #15 and #16.
+- Whether PR #6's provider fallback implementation is still the correct base to extend; inspect its current diff and branch before reusing it.
+- Exact provider retry limits, timeout values and fallback ordering.
+- Final production hosting and operational monitoring configuration.
+- Which curriculum sources have been fully reviewed and can legitimately be marked verified.
+
+## 8. Session start checklist for ChatGPT or a new contributor
+
+1. Read this file first.
+2. Read `docs/DEVELOPMENT_STATUS.md` for the latest snapshot.
+3. Inspect live GitHub PRs, branches, commits and CI; this file may be stale.
+4. Inspect relevant source files before editing. Do not assume this document describes the latest code.
+5. Preserve existing user-approved product decisions and architecture.
+6. State the exact branch and PR being changed.
+7. Make small, testable commits; report changed files and commit/PR links.
+8. Update `docs/DEVELOPMENT_STATUS.md` at the end of each meaningful session.
+9. Update this file when product decisions, architecture or durable project direction changes.
+10. Clearly distinguish implemented, committed, CI-verified, merged and deployed work.
+
+## 9. Required end-of-session handover format
+
+Every development session should update the status document with:
+
+- Date and active branch / PR.
+- What was inspected.
+- What was implemented and exact files changed.
+- Commit SHA(s) and PR link.
+- Tests run and their actual results.
+- CI status (including pending/no-run states).
+- Known bugs, risks and blockers.
+- Next exact task, with dependencies and acceptance criteria.
+
+**Source of truth:** GitHub code and live CI are authoritative for implementation state. These documents are the navigation and handover layer; verify live state before acting.
