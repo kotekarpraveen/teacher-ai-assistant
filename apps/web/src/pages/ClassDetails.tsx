@@ -39,7 +39,7 @@ export default function ClassDetails() {
       <div
         role="status"
         aria-label="Loading class details"
-        className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs max-w-4xl mx-auto"
+        className="flex flex-col items-center justify-center p-12 bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-xs max-w-4xl mx-auto"
       >
         <div className="w-8 h-8 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-sm text-slate-500 font-medium">Loading class details...</p>
@@ -51,9 +51,9 @@ export default function ClassDetails() {
     return (
       <div
         role="alert"
-        className="max-w-4xl mx-auto p-8 bg-white rounded-2xl border border-slate-200/80 shadow-xs text-center space-y-4"
+        className="max-w-4xl mx-auto p-8 bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-xs text-center space-y-4"
       >
-        <h2 className="text-lg font-bold text-slate-900">Class Not Found</h2>
+        <h2 className="text-lg font-bold text-[var(--app-text)]">Class Not Found</h2>
         <p className="text-sm text-slate-500">
           {(error as any)?.response?.data?.error || "The requested class does not exist or you do not have permission to view it."}
         </p>
@@ -73,7 +73,7 @@ export default function ClassDetails() {
       <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-sm text-slate-500">
         <Link
           to="/classes"
-          className="hover:text-slate-900 transition-colors flex items-center focus:outline-none focus-visible:underline"
+          className="hover:text-[var(--app-text)] transition-colors flex items-center focus:outline-none focus-visible:underline"
         >
           <svg
             className="w-4 h-4 mr-1 text-slate-400"
@@ -92,26 +92,26 @@ export default function ClassDetails() {
           Classes
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-slate-900 font-medium truncate max-w-[240px]">
+        <span className="text-[var(--app-text)] font-medium truncate max-w-[240px]">
           {classItem.name}
         </span>
       </nav>
 
       {/* Class Details Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 md:p-8">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 pb-6 border-b border-slate-100">
+      <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-xs p-5 sm:p-6 md:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 pb-6 border-b border-[var(--app-border)]">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2.5">
               <Badge variant="primary" className="font-semibold text-xs py-1 px-3">
                 Grade {classItem.grade}
               </Badge>
               {classItem.section && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-[var(--app-border)]">
                   Section {classItem.section}
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight break-words">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--app-text)] tracking-tight break-words">
               {classItem.name}
             </h1>
           </div>
@@ -129,7 +129,7 @@ export default function ClassDetails() {
             <Link
               to={`/create/worksheet?classId=${classItem.id}`}
               data-testid="create-worksheet-for-class-btn"
-              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition-colors min-h-[40px]"
+              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#244C3B] bg-[#F0F5EF] hover:bg-[#DCE9DD] border border-[#C7D5C8] shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#71977B] transition-colors min-h-[40px]"
             >
               <span aria-hidden="true">📝</span>
               <span className="ml-1.5">Create Worksheet</span>
@@ -152,7 +152,7 @@ export default function ClassDetails() {
             </Link>
             <Link
               to={`/classes/${classItem.id}/edit`}
-              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 transition-colors min-h-[40px]"
+              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-[var(--app-surface)] border border-slate-300 hover:bg-slate-50 hover:text-[var(--app-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 transition-colors min-h-[40px]"
             >
               <svg
                 className="w-4 h-4 mr-1 text-slate-500"
@@ -196,38 +196,38 @@ export default function ClassDetails() {
 
         {/* Structured Context Fields */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-6">
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60">
+          <div className="p-4 rounded-xl bg-slate-50/70 border border-[var(--app-border)]/60">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">
               Grade Level
             </span>
-            <span className="text-base font-bold text-slate-900">
+            <span className="text-base font-bold text-[var(--app-text)]">
               Grade {classItem.grade}
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60">
+          <div className="p-4 rounded-xl bg-slate-50/70 border border-[var(--app-border)]/60">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">
               Section
             </span>
-            <span className="text-base font-bold text-slate-900">
+            <span className="text-base font-bold text-[var(--app-text)]">
               {classItem.section || "Not assigned"}
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60">
+          <div className="p-4 rounded-xl bg-slate-50/70 border border-[var(--app-border)]/60">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">
               Curriculum Board
             </span>
-            <span className="text-base font-bold text-slate-900">
+            <span className="text-base font-bold text-[var(--app-text)]">
               {classItem.curriculumBoard || "Standard"}
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60">
+          <div className="p-4 rounded-xl bg-slate-50/70 border border-[var(--app-border)]/60">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-1">
               Academic Year
             </span>
-            <span className="text-base font-bold text-slate-900">
+            <span className="text-base font-bold text-[var(--app-text)]">
               {classItem.academicYear || "Current"}
             </span>
           </div>
