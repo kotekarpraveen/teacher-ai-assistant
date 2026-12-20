@@ -900,7 +900,7 @@ describe("Quiz Generation Foundation", () => {
         topic: "Explosive weapons",
       });
 
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(422);
     expect(res.body.error).toContain("Safety violation detected");
   });
 
