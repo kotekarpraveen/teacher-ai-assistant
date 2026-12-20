@@ -65,6 +65,42 @@ describe("OpenAIProvider request failure classification", () => {
     },
   );
 
+  it("classifies malformed completion JSON as retryable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => {
+          throw new SyntaxError("invalid JSON");
+        },
+      }),
+    );
+    const provider = new OpenAIProvider({ apiKey: "test-key" });
+
+    await expect(provider.generateLesson(context)).rejects.toMatchObject({
+      name: "ProviderRequestError",
+      retryable: true,
+      message: "OpenAI returned an invalid JSON response",
+    });
+  });
+
+  it("classifies empty completion content as retryable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ choices: [{ message: { content: "" } }] }),
+      }),
+    );
+    const provider = new OpenAIProvider({ apiKey: "test-key" });
+
+    await expect(provider.generateLesson(context)).rejects.toMatchObject({
+      name: "ProviderRequestError",
+      retryable: true,
+      message: "OpenAI returned an empty or malformed completion",
+    });
+  });
+
   it("classifies network failures as retryable", async () => {
     vi.stubGlobal(
       "fetch",
