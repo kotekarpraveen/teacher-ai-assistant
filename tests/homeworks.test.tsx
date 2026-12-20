@@ -143,6 +143,6 @@ describe("Homework Generation UI Components", () => {
     expect(
       screen.getByTestId("quick-create-homework").getAttribute("href"),
     ).toBe("/create/homework");
-    expect(screen.getByText("AI Ready")).toBeDefined();
+    expect(screen.getByText("Ready to create")).toBeDefined();
   });
 });
