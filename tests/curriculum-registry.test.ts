@@ -117,4 +117,36 @@ describe("CurriculumRegistry generalized eligibility", () => {
 
     expect(result.eligible).toBe(true);
   });
+
+  it("rejects a missing curriculum board instead of silently allowing cross-board use", () => {
+    const result = CurriculumRegistry.validateClassEligibility(
+      makeEntry(),
+      { grade: "8", curriculumBoard: null },
+      undefined,
+      "Science",
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.reason).toContain("board must be selected");
+  });
+
+  it("rejects impossible calendar dates in source inspection evidence", () => {
+    const invalidDate = makeEntry({
+      verification: {
+        ...makeEntry().verification,
+        sourceInspectionDate: "2026-02-31",
+      },
+    });
+
+    const result = CurriculumRegistry.validateClassEligibility(
+      invalidDate,
+      { grade: "8", curriculumBoard: "CBSE" },
+      undefined,
+      "Science",
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.reason).toContain("source evidence");
+  });
+
 });
