@@ -19,6 +19,8 @@ export const ClassCard: React.FC<ClassCardProps> = ({ classItem }) => (
     <div className="mt-4 flex flex-wrap gap-2">
       {classItem.curriculumBoard && <span className="rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] font-medium text-violet-700">{classItem.curriculumBoard}</span>}
       {classItem.academicYear && <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-slate-600">{classItem.academicYear}</span>}
+      {classItem.medium && <span className="rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] font-medium text-sky-700">{classItem.medium} medium</span>}
+      {classItem.subject && <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-medium text-emerald-700">{classItem.subject}</span>}
     </div>
     <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500 group-hover:text-violet-700">
       <span>Open classroom</span><span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-500 transition group-hover:bg-violet-50 group-hover:text-violet-700" aria-hidden="true">→</span>
