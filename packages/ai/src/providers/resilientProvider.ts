@@ -35,7 +35,7 @@ export class ResilientAIProvider implements AIProvider {
 
   constructor(
     private readonly primary: AIProvider,
-    private readonly fallback: AIProvider,
+    private readonly fallback?: AIProvider,
     options: ResilientAIProviderOptions = {},
   ) {
     this.maxAttempts = Math.min(3, Math.max(1, options.maxAttempts ?? 3));
@@ -67,7 +67,11 @@ export class ResilientAIProvider implements AIProvider {
       }
     }
 
-    if (!isRetryableProviderError(lastError) || !this.shouldFallback(language)) {
+    if (
+      !isRetryableProviderError(lastError) ||
+      !this.fallback ||
+      !this.shouldFallback(language)
+    ) {
       throw lastError;
     }
 
