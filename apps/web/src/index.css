@@ -4,70 +4,104 @@
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-kannada: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Kedage", sans-serif;
 
-  /* Calm, premium learning workspace */
-  --color-canvas-ivory: #f8f8ff;
-  --color-canvas-subtle: #f1f2fb;
-  --color-canvas-muted: #e7e9f7;
+  /* Sage Green + Warm Ivory: shared application design tokens */
+  --color-canvas-ivory: #faf8f1;
+  --color-canvas-subtle: #f3f2e9;
+  --color-canvas-muted: #e7eadf;
   --color-surface-white: #ffffff;
+  --color-midnight-950: #183629;
+  --color-midnight-900: #244c3b;
+  --color-midnight-800: #315b49;
+  --color-midnight-700: #486f5a;
+  --color-midnight-500: #6b8976;
+  --color-midnight-300: #c7d5c8;
+  --color-midnight-100: #edf2eb;
 
-  /* Deep indigo structure and readable text */
-  --color-midnight-950: #10112b;
-  --color-midnight-900: #17183a;
-  --color-midnight-800: #272951;
-  --color-midnight-700: #41436b;
-  --color-midnight-500: #737594;
-  --color-midnight-300: #c9cbe0;
-  --color-midnight-100: #f0f1fa;
+  /* Map existing violet/indigo utility classes to the selected sage brand */
+  --color-violet-ai-700: #244c3b;
+  --color-violet-ai-600: #315f49;
+  --color-violet-ai-500: #71977b;
+  --color-violet-ai-100: #dce9dd;
+  --color-violet-ai-50: #f0f5ef;
+  --color-violet-50: #f0f5ef;
+  --color-violet-100: #dce9dd;
+  --color-violet-200: #c5d9c7;
+  --color-violet-300: #a9c5ad;
+  --color-violet-400: #71977b;
+  --color-violet-500: #527b60;
+  --color-violet-600: #315f49;
+  --color-violet-700: #244c3b;
+  --color-violet-800: #1d3e30;
+  --color-violet-900: #183629;
+  --color-indigo-50: #f0f5ef;
+  --color-indigo-100: #dce9dd;
+  --color-indigo-200: #c5d9c7;
+  --color-indigo-300: #a9c5ad;
+  --color-indigo-400: #71977b;
+  --color-indigo-500: #527b60;
+  --color-indigo-600: #315f49;
+  --color-indigo-700: #244c3b;
+  --color-indigo-800: #1d3e30;
+  --color-indigo-900: #183629;
 
-  /* Primary brand: confident indigo with expressive violet */
-  --color-violet-ai-700: #5144c7;
-  --color-violet-ai-600: #6254dc;
-  --color-violet-ai-500: #8175f0;
-  --color-violet-ai-100: #e8e6ff;
-  --color-violet-ai-50: #f5f4ff;
-
-  /* Success and progress */
+  /* Status colours retain their established meaning */
   --color-teal-700: #087f78;
   --color-teal-600: #0d9488;
   --color-teal-100: #c9f4ed;
   --color-teal-50: #effcf9;
-
-  /* Supporting highlights: use sparingly */
-  --color-apricot-500: #e98a54;
-  --color-apricot-100: #fff0e5;
-  --color-coral-500: #e66b83;
-  --color-coral-100: #ffedf1;
-  --color-amber-600: #b7791f;
+  --color-apricot-500: #c58a55;
+  --color-apricot-100: #f7eadb;
+  --color-coral-500: #c96b58;
+  --color-coral-100: #fae9e4;
+  --color-amber-600: #94651c;
   --color-amber-100: #fff5d9;
 
-  --shadow-subtle: 0 1px 3px 0 rgba(23, 24, 58, 0.04), 0 1px 2px -1px rgba(23, 24, 58, 0.03);
-  --shadow-card: 0 4px 12px -3px rgba(23, 24, 58, 0.07), 0 2px 5px -2px rgba(23, 24, 58, 0.04);
-  --shadow-elevated: 0 16px 36px -16px rgba(23, 24, 58, 0.18), 0 5px 12px -6px rgba(23, 24, 58, 0.08);
+  --shadow-subtle: 0 1px 3px 0 rgba(36, 76, 59, 0.05), 0 1px 2px -1px rgba(36, 76, 59, 0.04);
+  --shadow-card: 0 4px 12px -3px rgba(36, 76, 59, 0.08), 0 2px 5px -2px rgba(36, 76, 59, 0.05);
+  --shadow-elevated: 0 16px 36px -16px rgba(24, 54, 41, 0.2), 0 5px 12px -6px rgba(24, 54, 41, 0.1);
 }
 
-html {
+:root {
   color-scheme: light;
-  background: #f8f8ff;
+  --app-canvas: #faf8f1;
+  --app-surface: #ffffff;
+  --app-text: #20372b;
+  --app-muted: #5d7063;
+  --app-border: #dce4d9;
+  --app-focus: #315f49;
 }
 
-body {
-  background: #f8f8ff;
-  color: #20213f;
-}
+html, body { min-height: 100%; background: var(--app-canvas); color: var(--app-text); }
+body { font-family: var(--font-sans); }
+::selection { background: #dce9dd; color: #183629; }
+:focus-visible { outline: 2px solid var(--app-focus); outline-offset: 2px; }
 
-::selection {
-  background: #e8e6ff;
-  color: #30276f;
-}
-
-:focus-visible {
-  outline-color: #6254dc;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --app-canvas: #111d17;
+    --app-surface: #1b2b21;
+    --app-text: #edf4ed;
+    --app-muted: #b5c7b8;
+    --app-border: #354b3b;
+    --app-focus: #a9c5ad;
+  }
+  html, body { background: var(--app-canvas); color: var(--app-text); }
+  /* Keep the existing utility-based screens legible in dark appearance. */
+  .bg-white, .bg-white\/95, .bg-white\/90 { background-color: var(--app-surface) !important; }
+  .bg-slate-50, .bg-slate-100, .bg-gray-50 { background-color: #223328 !important; }
+  .text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800 { color: #edf4ed !important; }
+  .text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600 { color: #c6d5c8 !important; }
+  .text-slate-500, .text-slate-400, .text-gray-500 { color: #a9bbaa !important; }
+  .border-slate-100, .border-slate-200, .border-slate-300, .border-gray-200 { border-color: var(--app-border) !important; }
+  .divide-slate-100 > :not([hidden]) ~ :not([hidden]), .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--app-border) !important; }
+  input, textarea, select { color: var(--app-text); }
+  input::placeholder, textarea::placeholder { color: #9bad9e; }
+  .shadow-sm, .shadow, .shadow-md { box-shadow: 0 2px 12px rgba(0,0,0,.22) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -76,71 +110,11 @@ body {
 }
 
 @media print {
-  nav,
-  aside,
-  header,
-  footer,
-  button,
-  .no-print,
-  [data-testid="resource-actions"],
-  [data-testid="archive-modal"],
-  [data-testid="unsaved-changes-dialog"],
-  [data-testid="quiz-export-modal"] {
-    display: none !important;
-  }
-
-  html,
-  body {
-    background-color: #ffffff !important;
-    color: #17183a !important;
-    font-size: 11pt !important;
-    line-height: 1.4 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .max-w-4xl,
-  .max-w-3xl,
-  .max-w-5xl,
-  .max-w-7xl,
-  .container {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  section,
-  article,
-  [data-testid^="detail-question-"],
-  [data-testid^="detail-task-"],
-  .print-avoid-break {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    border: 1px solid #e1e2ef !important;
-    box-shadow: none !important;
-    margin-bottom: 12pt !important;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    break-after: avoid;
-    page-break-after: avoid;
-    color: #17183a !important;
-  }
-
-  .bg-indigo-600,
-  .bg-indigo-100,
-  .bg-amber-100,
-  .bg-emerald-100,
-  .bg-slate-100,
-  .bg-slate-900 {
-    background-color: transparent !important;
-    color: #17183a !important;
-    border: 1px solid #c9cbe0 !important;
-  }
+  nav, aside, header, footer, button, .no-print,
+  [data-testid="resource-actions"], [data-testid="archive-modal"],
+  [data-testid="unsaved-changes-dialog"], [data-testid="quiz-export-modal"] { display: none !important; }
+  html, body { background: #fff !important; color: #20372b !important; font-size: 11pt !important; line-height: 1.4 !important; margin: 0 !important; padding: 0 !important; }
+  .max-w-4xl, .max-w-3xl, .max-w-5xl, .max-w-7xl, .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+  section, article, [data-testid^="detail-question-"], [data-testid^="detail-task-"], .print-avoid-break { break-inside: avoid; page-break-inside: avoid; border: 1px solid #dce4d9 !important; box-shadow: none !important; margin-bottom: 12pt !important; }
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; color: #244c3b !important; }
 }
