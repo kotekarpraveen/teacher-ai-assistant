@@ -108,7 +108,7 @@ body { font-family: var(--font-sans); }
   }
   html, body { background: var(--app-canvas); color: var(--app-text); }
   /* Keep the existing utility-based screens legible in dark appearance. */
-  .bg-white, .bg-white\\/95, .bg-white\\/90, .bg-white\\/80, .bg-white\\/70 { background-color: var(--app-surface) !important; }
+  .bg-white, [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"] { background-color: var(--app-surface) !important; }
   .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-gray-50 { background-color: #223328 !important; }
   .text-slate-950, .text-slate-900, .text-slate-800, .text-gray-950, .text-gray-900, .text-gray-800 { color: #edf4ed !important; }
   .text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600 { color: #c6d5c8 !important; }
