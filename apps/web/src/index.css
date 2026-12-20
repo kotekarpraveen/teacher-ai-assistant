@@ -1,49 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  /* Fonts */
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-kannada: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Kedage", sans-serif;
 
-  /* Surfaces & Canvas (Soft Ivory & Warm Tones) */
-  --color-canvas-ivory: #fdfcf9;
-  --color-canvas-subtle: #f7f5f0;
-  --color-canvas-muted: #efece6;
+  /* Calm, premium learning workspace */
+  --color-canvas-ivory: #f8f8ff;
+  --color-canvas-subtle: #f1f2fb;
+  --color-canvas-muted: #e7e9f7;
   --color-surface-white: #ffffff;
 
-  /* Typography & Structure (Midnight Slate) */
-  --color-midnight-950: #0b1120;
-  --color-midnight-900: #0f172a;
-  --color-midnight-800: #1e293b;
-  --color-midnight-700: #334155;
-  --color-midnight-500: #64748b;
-  --color-midnight-300: #cbd5e1;
-  --color-midnight-100: #f1f5f9;
+  /* Deep indigo structure and readable text */
+  --color-midnight-950: #10112b;
+  --color-midnight-900: #17183a;
+  --color-midnight-800: #272951;
+  --color-midnight-700: #41436b;
+  --color-midnight-500: #737594;
+  --color-midnight-300: #c9cbe0;
+  --color-midnight-100: #f0f1fa;
 
-  /* AI Accents (Luminous Violet) */
-  --color-violet-ai-600: #7c3aed;
-  --color-violet-ai-500: #8b5cf6;
-  --color-violet-ai-100: #ede9fe;
-  --color-violet-ai-50: #f5f3ff;
+  /* Primary brand: confident indigo with expressive violet */
+  --color-violet-ai-700: #5144c7;
+  --color-violet-ai-600: #6254dc;
+  --color-violet-ai-500: #8175f0;
+  --color-violet-ai-100: #e8e6ff;
+  --color-violet-ai-50: #f5f4ff;
 
-  /* Validation & Success (Teal / Sage) */
-  --color-teal-700: #0f766e;
+  /* Success and progress */
+  --color-teal-700: #087f78;
   --color-teal-600: #0d9488;
-  --color-teal-100: #ccfbf1;
-  --color-teal-50: #f0fdfa;
+  --color-teal-100: #c9f4ed;
+  --color-teal-50: #effcf9;
 
-  /* Warm Accents (Apricot / Coral / Amber) */
-  --color-apricot-500: #f97316;
-  --color-apricot-100: #ffedd5;
-  --color-coral-500: #f43f5e;
-  --color-coral-100: #ffe4e6;
-  --color-amber-600: #d97706;
-  --color-amber-100: #fef3c7;
+  /* Supporting highlights: use sparingly */
+  --color-apricot-500: #e98a54;
+  --color-apricot-100: #fff0e5;
+  --color-coral-500: #e66b83;
+  --color-coral-100: #ffedf1;
+  --color-amber-600: #b7791f;
+  --color-amber-100: #fff5d9;
 
-  /* Elevation & Shadows */
-  --shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
-  --shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
-  --shadow-elevated: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+  --shadow-subtle: 0 1px 3px 0 rgba(23, 24, 58, 0.04), 0 1px 2px -1px rgba(23, 24, 58, 0.03);
+  --shadow-card: 0 4px 12px -3px rgba(23, 24, 58, 0.07), 0 2px 5px -2px rgba(23, 24, 58, 0.04);
+  --shadow-elevated: 0 16px 36px -16px rgba(23, 24, 58, 0.18), 0 5px 12px -6px rgba(23, 24, 58, 0.08);
+}
+
+html {
+  color-scheme: light;
+  background: #f8f8ff;
+}
+
+body {
+  background: #f8f8ff;
+  color: #20213f;
+}
+
+::selection {
+  background: #e8e6ff;
+  color: #30276f;
+}
+
+:focus-visible {
+  outline-color: #6254dc;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,7 +76,6 @@
 }
 
 @media print {
-  /* Hide UI chrome */
   nav,
   aside,
   header,
@@ -72,18 +89,16 @@
     display: none !important;
   }
 
-  /* Reset document background and text color for clear printing */
   html,
   body {
     background-color: #ffffff !important;
-    color: #0f172a !important;
+    color: #17183a !important;
     font-size: 11pt !important;
     line-height: 1.4 !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
-  /* Expand container to full page width */
   .max-w-4xl,
   .max-w-3xl,
   .max-w-5xl,
@@ -97,7 +112,6 @@
     border: none !important;
   }
 
-  /* Prevent page breaks inside cards / questions */
   section,
   article,
   [data-testid^="detail-question-"],
@@ -105,22 +119,20 @@
   .print-avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e1e2ef !important;
     box-shadow: none !important;
     margin-bottom: 12pt !important;
   }
 
-  /* Keep headings with their following content */
   h1,
   h2,
   h3,
   h4 {
     break-after: avoid;
     page-break-after: avoid;
-    color: #0f172a !important;
+    color: #17183a !important;
   }
 
-  /* Remove background colors on interactive pills and badges for clear grayscale printing */
   .bg-indigo-600,
   .bg-indigo-100,
   .bg-amber-100,
@@ -128,7 +140,7 @@
   .bg-slate-100,
   .bg-slate-900 {
     background-color: transparent !important;
-    color: #0f172a !important;
-    border: 1px solid #cbd5e1 !important;
+    color: #17183a !important;
+    border: 1px solid #c9cbe0 !important;
   }
 }
