@@ -139,6 +139,10 @@ export default function EditClass() {
             section: classItem.section || "",
             curriculumBoard: classItem.curriculumBoard || "",
             academicYear: classItem.academicYear || "",
+            medium: classItem.medium || "English",
+            subject: classItem.subject || "",
+            textbookName: classItem.textbookName || "",
+            textbookEdition: classItem.textbookEdition || "",
           }}
           onSubmit={handleSubmit}
           onCancel={() => navigate(`/classes/${classItem.id}`)}
