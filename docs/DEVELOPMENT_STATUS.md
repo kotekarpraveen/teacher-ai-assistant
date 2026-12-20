@@ -32,6 +32,12 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 | Typed workload validation stage | Committed | `packages/ai/src/pipeline/generationPipeline.ts` |
 | Resource-specific output preprocessing | Committed | `GenerationPipelineOptions.transformParsedOutput` |
 | Pipeline regression coverage | Expanded | `tests/ai-generation-pipeline.test.ts` — workload and preprocessing cases |
+| CI feature-branch / stacked-PR triggers | Committed | `.github/workflows/ci.yml` |
+| Homework service pipeline integration | Committed | `apps/api/src/services/homework.service.ts` |
+| Lesson service pipeline integration | Committed | `apps/api/src/services/lesson.service.ts` |
+| Typed workload validation stage | Committed | `packages/ai/src/pipeline/generationPipeline.ts` |
+| Resource-specific output preprocessing | Committed | `GenerationPipelineOptions.transformParsedOutput` |
+| Pipeline regression coverage | Expanded | `tests/ai-generation-pipeline.test.ts` — workload and preprocessing cases |
 | GitHub Actions verification | Pending / no run reported at last check | Workflow run list and combined status were empty |
 
 ## Pipeline behaviour
@@ -101,12 +107,17 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 - Added `generation-execution.service.ts` to reuse the shared pipeline and consistently record typed failures, resource persistence failures and successful generation metrics.
 - Refactored worksheet generation to use the common pipeline. The generation is marked completed only after worksheet and content-index persistence succeeds.
 - Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
+- Added a typed workload-validation stage and integrated homework generation without removing its task/time workload rules.
+- Added optional resource-specific output preprocessing and used it for lesson visual-schema validation and provenance hydration before shared schema, safety and quality gates.
+- Refactored lesson and homework generation to use centralized failure and completion tracking; completion follows successful resource and content-index persistence.
+- Expanded pipeline tests for workload failures and resource-specific preprocessing.
+- Fixed CI triggers: the workflow previously only ran for PRs targeting `main`, so stacked PR #16 (targeting a feature branch) had no CI. CI now runs on feature-branch pushes and pull requests targeting any branch. Runs #42 (push) and #43 (pull_request) are queued for commit `4ce84ff`.
 - Added a typed workload-validation stage to the shared pipeline and integrated homework generation without removing its task/time workload rule.
 - Added optional resource-specific output preprocessing to the pipeline and used it for lesson visual-schema validation and provenance hydration before the shared lesson schema, safety and quality gates.
 - Refactored lesson and homework generation to use centralized failure and completion tracking; completion now follows successful resource and content-index persistence.
-- At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
-- No local test execution was performed in this session. GitHub still needs to report a real CI run before tests can be called verified.
+- CI runs #42 and #43 were queued after the trigger fix; their final results are pending.
+- No local test execution was performed in this session. CI has started, but no checks have passed until the queued runs finish.
 
 ## Next exact action
 
-Run the repository's full CI suite against the current PR #16 head and resolve any type, lint, unit, build or E2E failures. Add service-level tests for all four generation flows and tracking failure cases. Review the PR stack (#14 → #15 → #16) before merge; all three remain open drafts and must be merged in dependency order.
+Monitor CI runs #42 and #43 for the current head and fix any lint, type, unit, build or E2E failures. Add service-level tests for all four generation flows and tracking failure cases. Review PR stack #14 → #15 → #16 before merge; all three remain open drafts and must be merged in dependency order.
