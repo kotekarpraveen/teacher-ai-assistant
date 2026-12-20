@@ -122,7 +122,6 @@ export class HomeworkService {
             },
             tx,
           );
-  
           await ContentSyncService.syncResource(
             {
               teacherId,
@@ -138,10 +137,9 @@ export class HomeworkService {
             },
             tx,
           );
-  
           return created;
         },
-          { maxWait: 15000, timeout: 30000 },
+        { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
       await failTrackedGeneration(
