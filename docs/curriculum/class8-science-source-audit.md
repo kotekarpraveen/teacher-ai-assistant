@@ -88,3 +88,20 @@ Status therefore remains **Pending**: the portal link is confirmed, and the titl
 - Official NCERT portal: https://ncert.nic.in/textbook.php?hecu1=4-13
 - Expected official PDF (retrieval unsuccessful): https://ncert.nic.in/textbook/pdf/hecu107.pdf
 - Secondary corroboration only: https://www.cmdlearn.com/learn/class-8-particulate-nature-of-matter-questions-with-answers/
+
+
+### Official KTBS portal follow-up — 2026-12-20
+
+A fresh check can now retrieve the official Karnataka Textbook Society portal: https://textbooks.karnataka.gov.in/ . The portal identifies its owner/maintainer as Karnataka Textbook Society (Registered), Department of School Education (footer), and exposes a navigation section titled “Textbooks 2026–27”. The visible 2026–27 entries on the retrieved homepage are Value Education textbooks for Classes 6–10; this homepage view does not itself expose a Class 8 Science PDF.
+
+The same official portal also exposes an “E-PUB” section titled “Links to NCERT textbooks adopted in Karnataka”. Its link resolves to https://textbooks.karnataka.gov.in/storage/pdf-files/E-PUB.pdf, but the PDF could not be retrieved through the available document retrieval route during this follow-up. This is a useful official discovery route, but it does not yet establish the exact Karnataka Class 8 Science textbook, medium, academic-year edition, or chapter pagination.
+
+The NCERT official portal continues to list Grade 8 *Curiosity* Chapter 7, but the expected direct chapter PDF https://ncert.nic.in/textbook/pdf/hecu107.pdf still could not be opened through the available retrieval route. The NCERT complete-book preliminaries are discoverable separately and show a Reprint 2026–27 imprint; that does not substitute for inspecting Chapter 7 itself.
+
+**Updated status:** NCERT Chapter 7 remains pending direct chapter-PDF inspection. Karnataka Class 8 Science remains pending retrieval and inspection of the exact official-adopted textbook PDF. No new Class 8 Science entry is promoted to VERIFIED by this follow-up.
+
+Official discovery references:
+- KTBS portal: https://textbooks.karnataka.gov.in/
+- KTBS adopted-NCERT e-PUB link: https://textbooks.karnataka.gov.in/storage/pdf-files/E-PUB.pdf (retrieval unsuccessful)
+- NCERT Grade 8 Curiosity portal: https://ncert.nic.in/textbook.php?hecu1=4-13
+- NCERT Chapter 7 expected PDF: https://ncert.nic.in/textbook/pdf/hecu107.pdf (retrieval unsuccessful)
