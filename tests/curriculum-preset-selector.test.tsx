@@ -65,7 +65,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       const cls = createMockClass({ grade: "1", curriculumBoard: "CBSE" });
       const result = isClassEligibleForPreset(cls, mockPreset);
       expect(result.eligible).toBe(false);
-      expect(result.reason).toContain("Board mismatch");
+      expect(result.reason).toContain("belongs to Karnataka State Board");
       expect(result.reason).toContain("CBSE");
     });
 
@@ -73,7 +73,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       const cls = createMockClass({ grade: "1", curriculumBoard: "ICSE" });
       const result = isClassEligibleForPreset(cls, mockPreset);
       expect(result.eligible).toBe(false);
-      expect(result.reason).toContain("Board mismatch");
+      expect(result.reason).toContain("belongs to Karnataka State Board");
     });
 
     it("Scenario 3: Grade 1 + null board is ELIGIBLE (unassigned inherits preset board)", () => {
@@ -92,7 +92,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       const cls = createMockClass({ grade: "2", curriculumBoard: "Karnataka State Board" });
       const result = isClassEligibleForPreset(cls, mockPreset);
       expect(result.eligible).toBe(false);
-      expect(result.reason).toContain("Grade mismatch");
+      expect(result.reason).toContain("This resource is for Class 1");
     });
 
     it("handles variations in grade format (e.g. 'Grade 1' and 'Class 1')", () => {
@@ -189,7 +189,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       );
 
       expect(screen.getByTestId("preset-empty-state")).toBeDefined();
-      expect(screen.getByText(/Board mismatch/i)).toBeDefined();
+      expect(screen.getByText(/belongs to Karnataka State Board/i)).toBeDefined();
       expect(screen.getByText(/CBSE/i)).toBeDefined();
     });
 
@@ -210,7 +210,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       );
 
       expect(screen.getByTestId("preset-empty-state")).toBeDefined();
-      expect(screen.getByText(/Grade mismatch/i)).toBeDefined();
+      expect(screen.getByText(/This resource is for Class 1/i)).toBeDefined();
     });
 
     it("invokes onSelectPreset when preset card is clicked", () => {
@@ -231,7 +231,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       );
 
       expect(screen.getByTestId(`preset-card-${mockPreset.id}`)).toBeDefined();
-      fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+      fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
       expect(onSelectPreset).toHaveBeenCalledWith(mockPreset);
     });
 
@@ -253,8 +253,8 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
         />,
       );
 
-      expect(screen.getByText("Clear Selection")).toBeDefined();
-      fireEvent.click(screen.getByText("Clear Selection"));
+      expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
+      fireEvent.click(screen.getByRole("button", { name: "Clear" }));
       expect(onSelectPreset).toHaveBeenCalledWith(null);
     });
   });
