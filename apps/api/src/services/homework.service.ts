@@ -88,7 +88,10 @@ export class HomeworkService {
         validateSchema: HomeworkOutputValidator.validateSchema,
         checkSafety: HomeworkOutputValidator.checkSafety,
         checkWorkload: (content) => {
-          const workload = HomeworkOutputValidator.checkWorkload(content, context);
+          const workload = HomeworkOutputValidator.checkWorkload(
+            content,
+            context,
+          );
           return {
             isAcceptable: workload.isAcceptable,
             reason: workload.reason,
@@ -101,44 +104,44 @@ export class HomeworkService {
     let homework: Awaited<ReturnType<typeof HomeworkRepository.create>>;
     try {
       homework = await prisma.$transaction(
-      async (tx) => {
-        const created = await HomeworkRepository.create(
-          {
-            teacherId,
-            classId: targetClass.id,
-            generationRequestId: genRequest.id,
-            title: validContent.title,
-            subject: validContent.subject,
-            topic: validContent.topic,
-            difficulty: validContent.difficulty || data.difficulty || "MEDIUM",
-            estimatedTimeMinutes:
-              validContent.estimatedTimeMinutes || data.estimatedTimeMinutes || 30,
-            instructions: validContent.instructions,
-            status: "DRAFT",
-            tasks: validContent.tasks,
-          },
-          tx,
-        );
-
-        await ContentSyncService.syncResource(
-          {
-            teacherId,
-            type: "HOMEWORK",
-            resourceId: created.id,
-            title: created.title,
-            subject: created.subject,
-            topic: created.topic,
-            difficulty: created.difficulty,
-            classId: created.classId,
-            status: created.status,
-            archivedAt: created.archivedAt,
-          },
-          tx,
-        );
-
-        return created;
-      },
-        { maxWait: 15000, timeout: 30000 },
+        async (tx) => {
+          const created = await HomeworkRepository.create(
+            {
+              teacherId,
+              classId: targetClass.id,
+              generationRequestId: genRequest.id,
+              title: validContent.title,
+              subject: validContent.subject,
+              topic: validContent.topic,
+              difficulty: validContent.difficulty || data.difficulty || "MEDIUM",
+              estimatedTimeMinutes:
+                validContent.estimatedTimeMinutes || data.estimatedTimeMinutes || 30,
+              instructions: validContent.instructions,
+              status: "DRAFT",
+              tasks: validContent.tasks,
+            },
+            tx,
+          );
+  
+          await ContentSyncService.syncResource(
+            {
+              teacherId,
+              type: "HOMEWORK",
+              resourceId: created.id,
+              title: created.title,
+              subject: created.subject,
+              topic: created.topic,
+              difficulty: created.difficulty,
+              classId: created.classId,
+              status: created.status,
+              archivedAt: created.archivedAt,
+            },
+            tx,
+          );
+  
+          return created;
+        },
+          { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
       await failTrackedGeneration(
@@ -163,7 +166,6 @@ export class HomeworkService {
         estimatedCost: generationResult.estimatedCost,
       }),
     });
-
 
     return homework;
   }
