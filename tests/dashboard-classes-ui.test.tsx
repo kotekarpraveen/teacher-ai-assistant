@@ -51,10 +51,10 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       );
 
       expect(
-        screen.getByRole("heading", { name: /Welcome, Mrs. Priya Patel/i, level: 1 }),
+        screen.getByRole("heading", { name: /Good to see you, Priya./i, level: 1 }),
       ).toBeDefined();
       expect(screen.getByText("P")).toBeDefined(); // Avatar initial
-      expect(screen.getByText("Cambridge Board")).toBeDefined();
+      expect(screen.getByText("Cambridge")).toBeDefined();
       expect(screen.getByText("Biology")).toBeDefined();
       expect(screen.getByText("Physics")).toBeDefined();
       expect(screen.getByText("5-10 years exp")).toBeDefined();
@@ -89,7 +89,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
         </BrowserRouter>,
       );
 
-      expect(screen.getByRole("heading", { name: /Quick Create/i, level: 2 })).toBeDefined();
+      expect(screen.getByRole("heading", { name: /Your teaching tools/i, level: 2 })).toBeDefined();
       expect(screen.getByTestId("quick-create-lesson")).toBeDefined();
       expect(screen.getByTestId("quick-create-worksheet")).toBeDefined();
       expect(screen.getByTestId("quick-create-quiz")).toBeDefined();
@@ -115,7 +115,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
 
       const card = screen.getByTestId("quick-create-rubric");
       expect(card.getAttribute("aria-disabled")).toBe("true");
-      expect(screen.getByText("Coming Soon")).toBeDefined();
+      expect(screen.getByText("Coming soon")).toBeDefined();
     });
   });
 
@@ -149,7 +149,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
         </BrowserRouter>,
       );
 
-      expect(screen.getByText("No Teaching Resources Yet")).toBeDefined();
+      expect(screen.getByText("Your resource library is ready")).toBeDefined();
       expect(screen.getByRole("button", { name: "Create Lesson" })).toBeDefined();
     });
 
@@ -182,7 +182,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       expect(screen.getByTestId("recent-resource-item-item-1")).toBeDefined();
       expect(screen.getByText("Cell Division Mitosis")).toBeDefined();
       expect(screen.getByText("Grade 9 Biology")).toBeDefined();
-      expect(screen.getByText("View All in Library")).toBeDefined();
+      expect(screen.getByText("Browse resource library")).toBeDefined();
       expect(screen.getByRole("link", { name: /Open/i })).toBeDefined();
     });
   });
@@ -210,10 +210,10 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
 
       expect(screen.getByText("Class 7 Mathematics")).toBeDefined();
       expect(screen.getByText("Grade 7")).toBeDefined();
-      expect(screen.getByText("Sec B")).toBeDefined();
+      expect(screen.getByText("Section B")).toBeDefined();
       expect(screen.getByText("CBSE")).toBeDefined();
       expect(screen.getByText("2026-27")).toBeDefined();
-      expect(screen.getByText("View Details")).toBeDefined();
+      expect(screen.getByText("Open classroom")).toBeDefined();
     });
 
     it("renders ClassList with multiple cards in grid", () => {
