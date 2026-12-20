@@ -104,43 +104,43 @@ export class WorksheetService {
     try {
       worksheet = await prisma.$transaction(
         async (tx) => {
-        const created = await WorksheetRepository.create(
-          {
-            teacherId,
-            classId: targetClass.id,
-            generationRequestId: genRequest.id,
-            title: validContent.title,
-            subject: validContent.subject,
-            topic: validContent.topic,
-            curriculumBoard: targetClass.curriculumBoard,
-            provenance: provenance as unknown as Prisma.InputJsonValue,
-            difficulty: data.difficulty || "MEDIUM",
-            estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
-            instructions: validContent.instructions || null,
-            status: "DRAFT",
-            questions: validContent.questions,
+          const created = await WorksheetRepository.create(
+            {
+              teacherId,
+              classId: targetClass.id,
+              generationRequestId: genRequest.id,
+              title: validContent.title,
+              subject: validContent.subject,
+              topic: validContent.topic,
+              curriculumBoard: targetClass.curriculumBoard,
+              provenance: provenance as unknown as Prisma.InputJsonValue,
+              difficulty: data.difficulty || "MEDIUM",
+              estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
+              instructions: validContent.instructions || null,
+              status: "DRAFT",
+              questions: validContent.questions,
+            },
+            tx,
+          );
+  
+          await ContentSyncService.syncResource(
+            {
+              teacherId,
+              type: "WORKSHEET",
+              resourceId: created.id,
+              title: created.title,
+              subject: created.subject,
+              topic: created.topic,
+              difficulty: created.difficulty,
+              classId: created.classId,
+              status: created.status,
+              archivedAt: created.archivedAt,
+            },
+            tx,
+          );
+  
+          return created;
           },
-          tx,
-        );
-
-        await ContentSyncService.syncResource(
-          {
-            teacherId,
-            type: "WORKSHEET",
-            resourceId: created.id,
-            title: created.title,
-            subject: created.subject,
-            topic: created.topic,
-            difficulty: created.difficulty,
-            classId: created.classId,
-            status: created.status,
-            archivedAt: created.archivedAt,
-          },
-          tx,
-        );
-
-        return created;
-        },
         { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
@@ -160,7 +160,6 @@ export class WorksheetService {
         estimatedCost: generationResult.estimatedCost,
       }),
     });
-
 
     return worksheet;
   }
