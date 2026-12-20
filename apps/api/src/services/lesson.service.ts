@@ -2,7 +2,6 @@ import type {
   GenerateLessonRequest,
   UpdateLessonRequest,
   LessonContent,
-  LessonProvenance,
 } from "@teacher-ai/contracts";
 import {
   getAIProvider,
