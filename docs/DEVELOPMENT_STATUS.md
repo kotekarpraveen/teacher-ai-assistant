@@ -5,100 +5,95 @@
 
 ## Current focus
 
-Complete verification and hardening of the shared AI generation pipeline across lessons, worksheets, quizzes and homework.
+Harden the shared AI generation pipeline with bounded provider retries, request timeouts, safe fallback, and accurate provider/model tracking.
 
-## Current branch and PR
+## Branch and PR
 
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
-- Base branch: `feat/unified-resource-provenance-engine` (stacked PR).
-- PR #14 and #15 are also open drafts; merge in dependency order only after review.
-- Latest branch head at last verification: `c07c84f5cf997432e4481a40566885df72f1f126`.
+- Base: `feat/unified-resource-provenance-engine` (stacked PR).
+- Latest implementation commit: `e87c2b68028aa4935bc2b473b9ddbd7d61cea740`.
+- PR #16 was open and mergeable at the latest status check.
+- PR #14 and #15 remain open drafts in the dependency stack.
+- PR #6 remains open against `main`; its fallback approach was reviewed and reimplemented/hardened on this feature branch rather than merging its older diff into the stacked branch.
 
-## Completed and committed
+## Implemented and committed
 
-| Item | Evidence |
-|---|---|
-| Shared provider-agnostic validation pipeline | `packages/ai/src/pipeline/generationPipeline.ts` |
-| Shared API tracking helper | `apps/api/src/services/generation-execution.service.ts` |
-| Lesson generation integration | `apps/api/src/services/lesson.service.ts` |
-| Worksheet generation integration | `apps/api/src/services/worksheet.service.ts` |
-| Quiz generation integration | `apps/api/src/services/quiz.service.ts` |
-| Homework generation integration | `apps/api/src/services/homework.service.ts` |
-| Pipeline regression tests | `tests/ai-generation-pipeline.test.ts` |
-| Feature branch / stacked PR CI triggers | `.github/workflows/ci.yml` |
-| Durable project handover | `docs/PROJECT_MEMORY.md`, this file, README links |
+### Shared generation pipeline
 
-## Shared pipeline stages
+- Shared validation pipeline integrated into lesson, worksheet, quiz and homework generation.
+- Shared request lifecycle tracking in `apps/api/src/services/generation-execution.service.ts`.
+- Resource-specific rules preserved:
+  - Lesson visual schema validation and trusted provenance hydration.
+  - Worksheet answer consistency and educational quality.
+  - Quiz server-authoritative total-mark calculation.
+  - Homework task/time workload validation as a typed stage.
+- Pipeline typed failures include provider, malformed JSON, schema, safety, workload and quality failures.
+- Resource persistence completes before the generation request is marked successful.
 
-1. Provider execution.
-2. JSON parsing (or use provider-supplied parsed content).
-3. Optional resource-specific output preprocessing.
-4. Resource schema validation.
-5. Safety validation.
-6. Optional workload validation.
-7. Educational quality validation.
+### Provider resilience
 
-Typed failure stages: `PROVIDER_ERROR`, `MALFORMED_JSON`, `SCHEMA_VALIDATION_FAILED`, `SAFETY_VIOLATION`, `WORKLOAD_CHECK_FAILED`, `QUALITY_CHECK_FAILED`.
+- Added `ProviderRequestError` with explicit retryability and optional HTTP status.
+- OpenAI requests now have a configurable timeout (default 30 seconds; bounded 1–120 seconds through config).
+- HTTP 408, 409, 425, 429 and 5xx failures are classified as transient; other HTTP failures are not retried.
+- Network/timeout failures and malformed/empty OpenAI completion responses are classified as transient.
+- Added exponential backoff with a maximum of three total primary-provider attempts (default 3).
+- Added deterministic mock sample fallback after transient retries are exhausted, enabled by default for OpenAI and configurable with `AI_FALLBACK_ENABLED=false`.
+- Sample fallback is limited to English requests. Kannada requests never silently receive English content.
+- Fallback results are explicitly labelled `provider: MOCK_FALLBACK`, `model: mock-pedagogy-v1`.
+- Schema, safety, workload and educational-quality validation remain outside the provider retry layer; validation failures are not retried or hidden by fallback.
+- Actual accepted provider and model are now persisted on successful generation requests, including fallback identity.
 
-Provider retry/fallback remains inside the provider implementation.
+### Tests added or corrected
 
-## Resource-specific rules preserved
+- Provider retry, exponential backoff, fallback, no-fallback for Kannada, non-retryable error and fallback-failure tests.
+- OpenAI HTTP status, malformed JSON and empty completion classification tests.
+- Generation tracking test for actual provider/model and usage metrics.
+- Existing safety API expectations updated to the shared pipeline's 422 response/message.
+- Invalid curriculum-topic test expectation aligned with the current 400 response message.
 
-- **Lesson:** visual output schema validation and provenance hydration run in the preprocessing hook; then shared lesson schema, safety and educational-quality checks run.
-- **Worksheet:** shared schema, safety and answer-consistency/educational-quality validation remain in place.
-- **Quiz:** server-authoritative total-mark calculation remains in place.
-- **Homework:** task-count/time workload validation is a dedicated typed pipeline gate, followed by educational-quality validation.
+## CI verification
 
-## Generation tracking
+The previous completed CI run #52 failed during unit tests after lint and typecheck passed:
+- 43 test files passed; 3 failed.
+- 412 tests passed; 3 failed.
+- Failures were two stale safety response expectations and one stale invalid curriculum-topic message expectation. Those assertions were corrected in subsequent commits.
+- No successful full CI run is claimed yet.
 
-- All four generation services use the shared API execution helper.
-- Typed pipeline failures are recorded against the generation request.
-- Resource persistence failures are recorded as failures.
-- Successful completion and provider metrics are recorded only after resource and content-index persistence succeeds.
-- Follow-up improvement: persist the actual provider/model reported by the accepted provider result, particularly when provider fallback is used.
-
-## CI and verification
-
-The workflow previously ran only for PRs targeting `main`, so stacked PR #16 (targeting a feature branch) did not trigger CI. Updated `.github/workflows/ci.yml` to run on pushes to `main` and `feat/**`, and on pull requests targeting any branch.
-
-- Runs #42, #43 and #44 were cancelled before reaching the test steps because newer runs superseded them.
-- Run #48: push event for head `c07c84f`.
-- Run #49: pull_request event for head `c07c84f`.
-- Latest observed state: both runs were in progress at dependency installation; no successful test result is claimed.
-- No local test execution was performed in this session.
+For latest head `e87c2b6`:
+- Run #93: push event, queued.
+- Run #94: pull_request event, queued.
+- Latest observed state: both runs queued; lint, typecheck, unit, build and E2E have not yet been re-verified on this exact head.
 
 ## Pending work
 
-### P0 — Verification and PR stack
+### P0 — CI and PR stack
 
-- [ ] Wait for CI and fix lint, typecheck, unit, build and E2E failures.
-- [ ] Confirm the current PR #16 head has a completed CI run.
+- [ ] Wait for runs #93 and #94; fix any lint, typecheck, unit, build or E2E failures.
+- [ ] Confirm all checks on the exact latest PR #16 head.
 - [ ] Review PR #14 → #15 → #16 dependency order and mergeability before any merge.
-- [ ] Add service-level tests for all four generation flows and generation tracking failure cases.
 
-### P1 — Tracking and resilience
+### P1 — Resilience follow-through
 
-- [ ] Store the actual provider/model returned by the accepted provider, not only environment-derived defaults.
-- [ ] Inspect existing fallback implementation (including PR #6) before modifying provider resilience.
-- [ ] Add bounded retries for transient provider failures only.
-- [ ] Add tests for timeouts, rate limits, invalid provider responses, fallback success and all-provider failure.
-- [ ] Confirm safety, schema, workload and quality failures never trigger provider retry.
+- [ ] Add API/service integration tests proving retries happen only for transient provider failures.
+- [ ] Verify teacher-facing UI clearly labels sample fallback content before teachers use it.
+- [ ] Consider provider-specific Retry-After support and operational metrics after baseline CI is green.
+- [ ] Ensure deployed environment variables are documented: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
 
 ### P2 — Product quality
 
-- [ ] Improve teacher-safe error messages and generation status visibility.
-- [ ] Add operational metrics and diagnostics.
+- [ ] Improve teacher-safe provider failure messaging and generation status visibility.
 - [ ] Add end-to-end coverage across all four resource types.
+- [ ] Add operational metrics for provider latency, retry count, fallback rate and estimated cost.
 
 ## Last-session handover
 
-- Integrated homework and lesson generation after worksheet and quiz integration.
-- Added typed workload validation and resource-specific preprocessing support to the shared pipeline.
-- Added regression tests for workload and preprocessing gates.
-- Updated CI triggers after identifying why the stacked PR had no CI runs.
-- The code is committed on the feature branch; CI verification is still pending.
+- Reviewed PR #6's older fallback implementation. It fell back on any provider exception, so it was hardened rather than copied unchanged.
+- Implemented bounded transient-only retries, OpenAI request timeout, malformed completion classification, English-only sample fallback, and actual provider/model persistence.
+- Added unit coverage for provider retry/fallback behaviour and generation tracking.
+- Fixed three unit-test expectations exposed by CI run #52.
+- Latest CI runs #93/#94 are queued. Do not report tests as passing until those runs complete.
 
 ## Next exact action
 
-Monitor runs #42, #43 and #44, then run/fix the full CI suite. After CI passes, add service-level tests and improve provider/model tracking before preparing PR #16 for review and merge.
+Monitor CI runs #93 and #94. Fix any failures on the latest head, then add an API-level integration test that verifies a transient provider error retries while safety/schema/quality failures do not retry or fall back.
