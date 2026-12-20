@@ -33,3 +33,10 @@ pnpm test:e2e
 Frontend: Vercel. Backend: Render or Railway. Database: managed PostgreSQL.
 
 See docs/ for approved product and engineering specifications.
+
+## Project memory and handover
+
+- [Project Memory](docs/PROJECT_MEMORY.md) — product decisions, architecture, history, principles and session-start instructions.
+- [Development Status](docs/DEVELOPMENT_STATUS.md) — current branch/PR, completed work, verification state, blockers and next tasks.
+
+At the end of each development session, update `docs/DEVELOPMENT_STATUS.md`. Update `docs/PROJECT_MEMORY.md` when durable product or architecture decisions change.
