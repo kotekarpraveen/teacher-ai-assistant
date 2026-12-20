@@ -120,7 +120,7 @@ describe("Lesson Generation UI Components", () => {
     expect(screen.getByTestId("quick-create-lesson").getAttribute("href")).toBe(
       "/create/lesson",
     );
-    expect(screen.getByText("AI Ready")).toBeDefined();
+    expect(screen.getByText("Ready to create")).toBeDefined();
 
     rerender(
       <MemoryRouter>
@@ -141,6 +141,6 @@ describe("Lesson Generation UI Components", () => {
     expect(
       screen.getByTestId("quick-create-worksheet").getAttribute("aria-disabled"),
     ).toBe("true");
-    expect(screen.getByText("Coming Soon")).toBeDefined();
+    expect(screen.getByText("Coming soon")).toBeDefined();
   });
 });
