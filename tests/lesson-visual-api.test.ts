@@ -541,7 +541,7 @@ describe("Stage 1 Visual Lesson API Integration Suite", () => {
       });
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toContain("Invalid curriculumTopicId");
+    expect(res.body.error).toContain("Unknown curriculum topic");
   });
 
   it("rejects grade mismatch (Class 2 requested for Class 1 topic) with HTTP 400", async () => {
