@@ -100,10 +100,10 @@ export class WorksheetService {
           WorksheetOutputValidator.checkEducationalQuality(content, context),
       });
 
-    let worksheet;
+    let worksheet: Awaited<ReturnType<typeof WorksheetRepository.create>>;
     try {
       worksheet = await prisma.$transaction(
-      async (tx) => {
+        async (tx) => {
         const created = await WorksheetRepository.create(
           {
             teacherId,
@@ -140,8 +140,8 @@ export class WorksheetService {
         );
 
         return created;
-      },
-      { maxWait: 15000, timeout: 30000 },
+        },
+        { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
       await failTrackedGeneration(genRequest.id, "RESOURCE_PERSISTENCE_FAILED", error);
