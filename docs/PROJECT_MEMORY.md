@@ -133,8 +133,8 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 - The shared schema, safety, workload and quality gates remain downstream; their failures are not retried or bypassed by provider fallback.
 - Successful generation tracking now persists the actual provider and model returned by the accepted result.
 - Environment controls: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
-- Regression tests cover transient retries, non-retryable errors, fallback, Kannada protection, malformed completions and provider/model tracking.
-- CI run #52 had 3 stale assertion failures after lint and typecheck passed; those assertions were corrected. Latest head CI runs #93/#94 are queued, not yet verified.
+- Regression tests cover transient retries, non-retryable errors, fallback, Kannada protection, malformed completions, provider/model tracking, and prove schema/safety validation failures do not trigger retry or fallback.
+- CI run #52 had 3 stale assertion failures after lint and typecheck passed; those assertions were corrected. Runs #93/#94 for the previous head were cancelled by newer commits. Latest head runs #99/#100 are queued/pending and not yet verified.
 
 ## 9. Open decisions / items to verify
 
