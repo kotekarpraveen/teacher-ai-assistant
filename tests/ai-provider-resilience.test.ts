@@ -1,0 +1,126 @@
+import { describe, expect, it, vi } from "vitest";
+import type {
+  AIProvider,
+  LessonGenerationContext,
+  LessonGenerationResult,
+} from "../packages/ai/src/types";
+import { ProviderRequestError } from "../packages/ai/src/providers/providerError";
+import { ResilientAIProvider } from "../packages/ai/src/providers/resilientProvider";
+
+const context = (preferredLanguage = "English"): LessonGenerationContext => ({
+  classId: "class-1",
+  grade: "8",
+  subject: "Science",
+  topic: "Microorganisms",
+  durationMinutes: 40,
+  difficulty: "MEDIUM",
+  preferredLanguage,
+});
+
+const result = (provider = "OPENAI"): LessonGenerationResult => ({
+  rawOutput: JSON.stringify({ title: "Microorganisms" }),
+  provider,
+  model: provider === "OPENAI" ? "gpt-test" : "mock-pedagogy-v1",
+  promptVersion: "lesson/test",
+  latencyMs: 12,
+  inputTokens: 20,
+  outputTokens: 30,
+  estimatedCost: 0.001,
+});
+
+const providerWithLesson = (
+  generateLesson: AIProvider["generateLesson"],
+): AIProvider =>
+  ({
+    generateLesson,
+    generateWorksheet: vi.fn(),
+    generateQuiz: vi.fn(),
+    generateHomework: vi.fn(),
+  }) as unknown as AIProvider;
+
+describe("ResilientAIProvider", () => {
+  it("retries a transient provider error and returns the live result", async () => {
+    const primaryCall = vi
+      .fn<AIProvider["generateLesson"]>()
+      .mockRejectedValueOnce(new ProviderRequestError("rate limited", true, 429))
+      .mockResolvedValue(result());
+    const fallbackCall = vi.fn<AIProvider["generateLesson"]>();
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 3, baseDelayMs: 100, sleep },
+    );
+
+    const generated = await provider.generateLesson(context());
+
+    expect(primaryCall).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledWith(100);
+    expect(fallbackCall).not.toHaveBeenCalled();
+    expect(generated.provider).toBe("OPENAI");
+  });
+
+  it("uses a clearly labelled English sample after transient retries are exhausted", async () => {
+    const primaryCall = vi
+      .fn<AIProvider["generateLesson"]>()
+      .mockRejectedValue(new ProviderRequestError("service unavailable", true, 503));
+    const fallbackCall = vi.fn().mockResolvedValue(result("MOCK"));
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 3, baseDelayMs: 100, sleep },
+    );
+
+    const generated = await provider.generateLesson(context());
+
+    expect(primaryCall).toHaveBeenCalledTimes(3);
+    expect(sleep).toHaveBeenNthCalledWith(1, 100);
+    expect(sleep).toHaveBeenNthCalledWith(2, 200);
+    expect(fallbackCall).toHaveBeenCalledOnce();
+    expect(generated.provider).toBe("MOCK_FALLBACK");
+    expect(generated.model).toBe("mock-pedagogy-v1");
+  });
+
+  it("does not retry or fall back for non-retryable provider errors", async () => {
+    const primaryError = new ProviderRequestError("invalid API key", false, 401);
+    const primaryCall = vi.fn().mockRejectedValue(primaryError);
+    const fallbackCall = vi.fn();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(provider.generateLesson(context())).rejects.toBe(primaryError);
+    expect(primaryCall).toHaveBeenCalledOnce();
+    expect(fallbackCall).not.toHaveBeenCalled();
+  });
+
+  it("does not return an English sample for Kannada requests", async () => {
+    const primaryError = new ProviderRequestError("provider timeout", true);
+    const primaryCall = vi.fn().mockRejectedValue(primaryError);
+    const fallbackCall = vi.fn();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 1, sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(provider.generateLesson(context("ಕನ್ನಡ"))).rejects.toBe(primaryError);
+    expect(fallbackCall).not.toHaveBeenCalled();
+  });
+
+  it("preserves the primary provider error when sample fallback also fails", async () => {
+    const primaryError = new ProviderRequestError("provider timeout", true);
+    const primaryCall = vi.fn().mockRejectedValue(primaryError);
+    const fallbackCall = vi.fn().mockRejectedValue(new Error("sample unavailable"));
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 1, sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(provider.generateLesson(context())).rejects.toBe(primaryError);
+  });
+});
