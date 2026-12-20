@@ -6,6 +6,7 @@ import type {
 } from "../packages/ai/src/types";
 import { ProviderRequestError } from "../packages/ai/src/providers/providerError";
 import { ResilientAIProvider } from "../packages/ai/src/providers/resilientProvider";
+import { runGenerationPipeline } from "../packages/ai/src/pipeline/generationPipeline";
 
 const context = (preferredLanguage = "English"): LessonGenerationContext => ({
   classId: "class-1",
@@ -108,6 +109,68 @@ describe("ResilientAIProvider", () => {
     );
 
     await expect(provider.generateLesson(context("ಕನ್ನಡ"))).rejects.toBe(primaryError);
+    expect(fallbackCall).not.toHaveBeenCalled();
+  });
+
+  it("does not retry or fall back when generated content fails the safety gate", async () => {
+    const primaryCall = vi.fn().mockResolvedValue({
+      ...result(),
+      parsedContent: { title: "Unsafe content" },
+    });
+    const fallbackCall = vi.fn();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(
+      runGenerationPipeline({
+        generate: () => provider.generateLesson(context()),
+        getRawOutput: (generated) => generated.rawOutput,
+        getParsedContent: (generated) =>
+          generated.parsedContent as { title: string } | undefined,
+        parseJson: JSON.parse,
+        validateSchema: (parsed) => ({
+          success: true,
+          data: parsed as { title: string },
+        }),
+        checkSafety: () => ({
+          isSafe: false,
+          reason: "Safety policy test failure",
+        }),
+        checkQuality: () => ({ isAcceptable: true, score: 100 }),
+      }),
+    ).rejects.toMatchObject({ stage: "SAFETY_VIOLATION" });
+
+    expect(primaryCall).toHaveBeenCalledOnce();
+    expect(fallbackCall).not.toHaveBeenCalled();
+  });
+
+  it("does not retry or fall back when generated content fails schema validation", async () => {
+    const primaryCall = vi.fn().mockResolvedValue(result());
+    const fallbackCall = vi.fn();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(
+      runGenerationPipeline({
+        generate: () => provider.generateLesson(context()),
+        getRawOutput: (generated) => generated.rawOutput,
+        parseJson: JSON.parse,
+        validateSchema: () => ({
+          success: false,
+          error: "Schema rejected",
+        }),
+        checkSafety: () => ({ isSafe: true }),
+        checkQuality: () => ({ isAcceptable: true, score: 100 }),
+      }),
+    ).rejects.toMatchObject({ stage: "SCHEMA_VALIDATION_FAILED" });
+
+    expect(primaryCall).toHaveBeenCalledOnce();
     expect(fallbackCall).not.toHaveBeenCalled();
   });
 
