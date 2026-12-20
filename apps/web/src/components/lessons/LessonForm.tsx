@@ -39,7 +39,7 @@ export const LessonForm: React.FC<LessonFormProps> = ({
     (chosenClass?.curriculumBoard || profile?.curriculumBoard || "");
   const defaultSubject =
     initialValues?.subject ??
-    (profile?.subjects && profile.subjects.length > 0 ? profile.subjects[0] : "");
+    (chosenClass?.subject || (profile?.subjects && profile.subjects.length > 0 ? profile.subjects[0] : ""));
 
   const [mode, setMode] = useState<"standard" | "curriculum">(
     initialValues?.curriculumTopicId ? "curriculum" : "standard",
@@ -162,6 +162,19 @@ export const LessonForm: React.FC<LessonFormProps> = ({
           </p>
         )}
       </div>
+
+      {currentClass && (
+        <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4" data-testid="lesson-class-curriculum-context">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-700">Class curriculum context</p>
+          <div className="mt-2 flex flex-wrap gap-2 text-xs">
+            {currentClass.curriculumBoard && <span className="rounded-lg border border-violet-100 bg-white px-2.5 py-1.5 font-medium text-slate-700">{currentClass.curriculumBoard}</span>}
+            {currentClass.medium && <span className="rounded-lg border border-violet-100 bg-white px-2.5 py-1.5 font-medium text-slate-700">{currentClass.medium} medium</span>}
+            {currentClass.subject && <span className="rounded-lg border border-violet-100 bg-white px-2.5 py-1.5 font-medium text-slate-700">{currentClass.subject}</span>}
+            {currentClass.textbookName && <span className="rounded-lg border border-violet-100 bg-white px-2.5 py-1.5 font-medium text-slate-700">{currentClass.textbookName}{currentClass.textbookEdition ? ` · ${currentClass.textbookEdition}` : ""}</span>}
+          </div>
+          <p className="mt-2 text-[11px] leading-5 text-slate-500">These saved class details help set the lesson context. Select a verified chapter below when one is available.</p>
+        </div>
+      )}
 
       {/* Class Change Ineligibility Notice */}
       {classChangeNotice && (
