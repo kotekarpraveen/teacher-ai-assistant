@@ -187,7 +187,12 @@ export class OpenAIProvider implements AIProvider {
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
-      throw new Error(`OpenAI connection failed: ${msg}`, { cause: err });
+      throw new ProviderRequestError(
+        `OpenAI connection failed: ${msg}`,
+        true,
+        undefined,
+        { cause: err },
+      );
     }
 
     if (!response.ok) {
@@ -271,7 +276,12 @@ export class OpenAIProvider implements AIProvider {
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
-      throw new Error(`OpenAI connection failed: ${msg}`, { cause: err });
+      throw new ProviderRequestError(
+        `OpenAI connection failed: ${msg}`,
+        true,
+        undefined,
+        { cause: err },
+      );
     }
 
     if (!response.ok) {
@@ -355,7 +365,12 @@ export class OpenAIProvider implements AIProvider {
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
-      throw new Error(`OpenAI connection failed: ${msg}`, { cause: err });
+      throw new ProviderRequestError(
+        `OpenAI connection failed: ${msg}`,
+        true,
+        undefined,
+        { cause: err },
+      );
     }
 
     if (!response.ok) {
