@@ -50,12 +50,12 @@ describe("Dashboard & AppShell Components", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Welcome, Ms. Anita Sharma/i, level: 1 }),
+      screen.getByRole("heading", { name: /Good to see you, Anita./i, level: 1 }),
     ).toBeDefined();
-    expect(screen.getByText(/CBSE Board/i)).toBeDefined();
+    expect(screen.getByText("CBSE")).toBeDefined();
     expect(screen.getByText("Mathematics")).toBeDefined();
     expect(screen.getByText("Science")).toBeDefined();
-    expect(screen.getByText(/3-5 years exp/i)).toBeDefined();
+    expect(screen.getByText("Ms. Anita Sharma")).toBeDefined();
   });
 
   it("renders Quick Create section with active Lesson Plan, Worksheet, Quiz, and Homework cards", () => {
@@ -66,14 +66,14 @@ describe("Dashboard & AppShell Components", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Quick Create/i, level: 2 }),
+      screen.getByRole("heading", { name: /Your teaching tools/i, level: 2 }),
     ).toBeDefined();
     expect(screen.getByText("Lesson Plan")).toBeDefined();
     expect(screen.getByText("Worksheet")).toBeDefined();
     expect(screen.getByText("Quiz")).toBeDefined();
     expect(screen.getByText("Homework")).toBeDefined();
 
-    const aiReadyBadges = screen.getAllByText(/AI Ready/i);
+    const aiReadyBadges = screen.getAllByText(/Ready to create/i);
     expect(aiReadyBadges.length).toBe(4);
 
     const comingSoonBadges = screen.queryAllByText(/Coming Soon/i);
@@ -88,12 +88,12 @@ describe("Dashboard & AppShell Components", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Recent Resources/i, level: 2 }),
+      screen.getByRole("heading", { name: /Recently updated/i, level: 2 }),
     ).toBeDefined();
-    expect(screen.getByText("No Teaching Resources Yet")).toBeDefined();
+    expect(screen.getByText("Your resource library is ready")).toBeDefined();
     expect(
       screen.getByText(
-        /Your generated lesson plans, worksheets, quizzes, and classroom resources will appear here/i,
+        /Lesson plans, worksheets, quizzes and homework you create will appear here/i,
       ),
     ).toBeDefined();
   });
