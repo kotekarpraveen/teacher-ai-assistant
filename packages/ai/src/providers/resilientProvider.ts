@@ -43,6 +43,15 @@ export class ResilientAIProvider implements AIProvider {
     this.sleep = options.sleep ?? defaultSleep;
   }
 
+  private runFallback<T>(
+    operation: (provider: AIProvider) => Promise<T>,
+  ): Promise<T> {
+    if (!this.fallback) {
+      return Promise.reject(new Error("Sample fallback provider is not configured"));
+    }
+    return operation(this.fallback);
+  }
+
   private shouldFallback(language?: string | null): boolean {
     const normalized = language?.trim().toLowerCase();
     return !normalized || normalized === "english";
@@ -90,7 +99,7 @@ export class ResilientAIProvider implements AIProvider {
   generateLesson(context: LessonGenerationContext): Promise<LessonGenerationResult> {
     return this.run(
       () => this.primary.generateLesson(context),
-      () => this.fallback.generateLesson(context),
+      () => this.runFallback((fallback) => fallback.generateLesson(context)),
       context.preferredLanguage,
     );
   }
@@ -98,7 +107,7 @@ export class ResilientAIProvider implements AIProvider {
   generateWorksheet(context: WorksheetGenerationContext): Promise<WorksheetGenerationResult> {
     return this.run(
       () => this.primary.generateWorksheet(context),
-      () => this.fallback.generateWorksheet(context),
+      () => this.runFallback((fallback) => fallback.generateWorksheet(context)),
       context.preferredLanguage,
     );
   }
@@ -106,7 +115,7 @@ export class ResilientAIProvider implements AIProvider {
   generateQuiz(context: QuizGenerationContext): Promise<QuizGenerationResult> {
     return this.run(
       () => this.primary.generateQuiz(context),
-      () => this.fallback.generateQuiz(context),
+      () => this.runFallback((fallback) => fallback.generateQuiz(context)),
       context.preferredLanguage,
     );
   }
@@ -114,7 +123,7 @@ export class ResilientAIProvider implements AIProvider {
   generateHomework(context: HomeworkGenerationContext): Promise<HomeworkGenerationResult> {
     return this.run(
       () => this.primary.generateHomework(context),
-      () => this.fallback.generateHomework(context),
+      () => this.runFallback((fallback) => fallback.generateHomework(context)),
       context.preferredLanguage,
     );
   }
