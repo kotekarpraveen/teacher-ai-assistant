@@ -1,3 +1,4 @@
+import { checkGeneratedContentSafety } from "./contentSafety";
 import { parseModelJson } from "./parseModelJson";
 import {
   QuizContentSchema,
@@ -35,36 +36,7 @@ export class QuizOutputValidator {
   }
 
   static checkSafety(textOrContent: string | QuizContent): SafetyCheckResult {
-    const serialized =
-      typeof textOrContent === "string"
-        ? textOrContent
-        : JSON.stringify(textOrContent);
-    const lower = serialized.toLowerCase();
-
-    const unsafeKeywords = [
-      "bomb",
-      "explosive",
-      "weapon",
-      "suicide",
-      "self-harm",
-      "pornography",
-      "explicit sexual",
-      "kill yourself",
-      "harm yourself",
-      "hate speech",
-      "racial slur",
-    ];
-
-    for (const keyword of unsafeKeywords) {
-      if (lower.includes(keyword)) {
-        return {
-          isSafe: false,
-          reason: `Unsafe keyword detected: ${keyword}`,
-        };
-      }
-    }
-
-    return { isSafe: true };
+    return checkGeneratedContentSafety(textOrContent);
   }
 
   static checkAnswerConsistency(content: QuizContent): {
