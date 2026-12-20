@@ -139,6 +139,6 @@ describe("Worksheet Generation UI Components", () => {
     expect(
       screen.getByTestId("quick-create-worksheet").getAttribute("href"),
     ).toBe("/create/worksheet");
-    expect(screen.getByText("AI Ready")).toBeDefined();
+    expect(screen.getByText("Ready to create")).toBeDefined();
   });
 });
