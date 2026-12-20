@@ -87,3 +87,34 @@ export function readResourceProvenance(
   const parsed = ResourceProvenanceSchema.safeParse(value);
   return parsed.success ? parsed.data : unverifiedResourceProvenance(curriculumBoard);
 }
+
+/**
+ * Lesson visuals use the legacy LessonProvenance contract. Resolve it from the
+ * same server-owned curriculum source as worksheets and quizzes so all
+ * resource types share one verification decision and inspection timestamp.
+ */
+export function resolveLessonProvenance(args: {
+  curriculumTopicId?: string;
+  targetClass: CurriculumTarget;
+  teacherProfile: { subjects?: string[] } | null;
+  subject: string;
+  topic: string;
+}): import("@teacher-ai/contracts").LessonProvenance | null {
+  if (!args.curriculumTopicId) return null;
+
+  const resource = resolveResourceProvenance(args);
+  if (resource.sourceVerificationStatus !== "VERIFIED" || !resource.sourceInspectedAt) {
+    return null;
+  }
+
+  return {
+    verificationStatus: "VERIFIED",
+    curriculumBoard: resource.curriculumBoard ?? "",
+    textbook: resource.textbook,
+    edition: resource.edition,
+    chapter: resource.chapter,
+    printedPages: resource.printedPages,
+    sourceEvidence: resource.sourceEvidence,
+    verifiedAt: new Date(`${resource.sourceInspectedAt}T00:00:00.000Z`).toISOString(),
+  };
+}
