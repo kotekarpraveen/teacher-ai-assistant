@@ -624,7 +624,7 @@ describe("Worksheet Generation Foundation", () => {
         topic: "Unsafe Topic",
       });
 
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(422);
     expect(res.body.error).toContain("Safety violation detected");
   });
 
