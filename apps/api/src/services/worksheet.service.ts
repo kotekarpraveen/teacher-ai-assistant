@@ -122,7 +122,6 @@ export class WorksheetService {
             },
             tx,
           );
-  
           await ContentSyncService.syncResource(
             {
               teacherId,
@@ -138,13 +137,16 @@ export class WorksheetService {
             },
             tx,
           );
-  
           return created;
-          },
+        },
         { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
-      await failTrackedGeneration(genRequest.id, "RESOURCE_PERSISTENCE_FAILED", error);
+      await failTrackedGeneration(
+        genRequest.id,
+        "RESOURCE_PERSISTENCE_FAILED",
+        error,
+      );
       throw error;
     }
     await completeTrackedGeneration(genRequest.id, result, {
