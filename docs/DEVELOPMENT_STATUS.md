@@ -13,7 +13,7 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base branch: `feat/unified-resource-provenance-engine` (stacked on the provenance work).
-- Latest branch commit at this update: `ce272dc3d94ecba385cc16888c376b070be1e250`.
+- Latest implementation commit before this status update: `9b3bf918522e0cd1caa484936e32bf7cb58d6f4d`.
 
 ## Completed in this workstream
 
@@ -26,6 +26,7 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 | Durable project memory and status docs | Committed | `docs/PROJECT_MEMORY.md`, `docs/DEVELOPMENT_STATUS.md`, README links |
 | Shared API generation tracking helper | Committed | `apps/api/src/services/generation-execution.service.ts` |
 | Worksheet service pipeline integration | Committed | `apps/api/src/services/worksheet.service.ts` |
+| Quiz service pipeline integration | Committed | `apps/api/src/services/quiz.service.ts` |
 | GitHub Actions verification | Pending / no run reported at last check | Workflow run list and combined status were empty |
 
 ## Pipeline behaviour
@@ -92,9 +93,10 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 - Added durable project memory and development status documentation, and linked both from the README.
 - Added `generation-execution.service.ts` to reuse the shared pipeline and consistently record typed failures, resource persistence failures and successful generation metrics.
 - Refactored worksheet generation to use the common pipeline. The generation is marked completed only after worksheet and content-index persistence succeeds.
+- Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
 - At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
 - No local test execution was performed in this session. GitHub still needs to report a real CI run before tests can be called verified.
 
 ## Next exact action
 
-Check live PR #14, #15 and #16 status and CI. Then integrate the same tracked pipeline helper into quiz generation, preserving server-authoritative total-mark calculation, followed by homework workload validation and lesson visual/provenance validation. Run CI after the integrations and add focused tests for tracking and resource-specific checks.
+Check live PR #14, #15 and #16 status and CI. Next integrate the tracked pipeline helper into homework generation while preserving its workload check, then lesson generation while preserving visual-schema and provenance validation. Run CI and add focused tracking/resource-specific regression tests.
