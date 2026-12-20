@@ -1,3 +1,4 @@
+import { parseModelJson } from "./parseModelJson";
 import {
   HomeworkContentSchema,
   type HomeworkContent,
@@ -13,16 +14,7 @@ import type {
 
 export class HomeworkOutputValidator {
   static parseJson(rawOutput: string): unknown {
-    let clean = rawOutput.trim();
-    if (clean.startsWith("```json")) {
-      clean = clean.slice(7);
-    } else if (clean.startsWith("```")) {
-      clean = clean.slice(3);
-    }
-    if (clean.endsWith("```")) {
-      clean = clean.slice(0, -3);
-    }
-    return JSON.parse(clean.trim()) as unknown;
+    return parseModelJson(rawOutput);
   }
 
   static validateSchema(parsed: unknown): {
