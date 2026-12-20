@@ -110,7 +110,20 @@ Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPi
 - Add observability for latency, failure stage, provider/model and cost.
 - Keep safety checks contextual and age-appropriate; a keyword scan is only a coarse baseline, not a complete moderation system.
 
-## 7. Open decisions / items to verify
+## 7. Shared AI generation integration (current implementation)
+
+- The common pipeline is integrated into lesson, worksheet, quiz and homework generation services.
+- API orchestration and generation-request lifecycle handling are shared in `apps/api/src/services/generation-execution.service.ts`.
+- Typed pipeline failure stages include provider, malformed JSON, schema, safety, workload and educational-quality failures.
+- Resource-specific output preprocessing is supported between JSON parsing and the shared schema validation. Lesson generation uses this for visual schema validation and trusted provenance hydration.
+- Homework generation uses the shared workload gate and retains its task-count/time checks.
+- Quiz generation retains server-authoritative total-mark calculation.
+- Worksheet generation retains answer consistency and educational quality validation.
+- Generation requests are marked complete only after the resource and content-index transaction succeeds; persistence failures are recorded as failures.
+- Pipeline tests cover typed workload failures and resource-specific preprocessing in addition to the original validation gates.
+- **Verification caveat:** these changes are committed on the feature branch, but no GitHub Actions workflow run or commit status was reported at the latest check. Do not claim CI or tests passed until confirmed.
+
+## 8. Open decisions / items to verify
 
 - Current live status and CI results for PRs #14, #15 and #16.
 - Whether PR #6's provider fallback implementation is still the correct base to extend; inspect its current diff and branch before reusing it.
@@ -118,7 +131,7 @@ Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPi
 - Final production hosting and operational monitoring configuration.
 - Which curriculum sources have been fully reviewed and can legitimately be marked verified.
 
-## 8. Session start checklist for ChatGPT or a new contributor
+## 9. Session start checklist for ChatGPT or a new contributor
 
 1. Read this file first.
 2. Read `docs/DEVELOPMENT_STATUS.md` for the latest snapshot.
@@ -131,7 +144,7 @@ Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPi
 9. Update this file when product decisions, architecture or durable project direction changes.
 10. Clearly distinguish implemented, committed, CI-verified, merged and deployed work.
 
-## 9. Required end-of-session handover format
+## 10. Required end-of-session handover format
 
 Every development session should update the status document with:
 
