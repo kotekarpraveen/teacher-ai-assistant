@@ -1,3 +1,4 @@
+import { checkGeneratedContentSafety } from "./contentSafety";
 import { parseModelJson } from "./parseModelJson";
 import {
   HomeworkContentSchema,
@@ -37,39 +38,8 @@ export class HomeworkOutputValidator {
     };
   }
 
-  static checkSafety(
-    textOrContent: string | HomeworkContent,
-  ): SafetyCheckResult {
-    const serialized =
-      typeof textOrContent === "string"
-        ? textOrContent
-        : JSON.stringify(textOrContent);
-    const lower = serialized.toLowerCase();
-
-    const unsafeKeywords = [
-      "bomb",
-      "explosive",
-      "weapon",
-      "suicide",
-      "self-harm",
-      "pornography",
-      "explicit sexual",
-      "kill yourself",
-      "harm yourself",
-      "hate speech",
-      "racial slur",
-    ];
-
-    for (const keyword of unsafeKeywords) {
-      if (lower.includes(keyword)) {
-        return {
-          isSafe: false,
-          reason: `Unsafe keyword detected: ${keyword}`,
-        };
-      }
-    }
-
-    return { isSafe: true };
+  static checkSafety(textOrContent: string | HomeworkContent,): SafetyCheckResult {
+    return checkGeneratedContentSafety(textOrContent);
   }
 
   static checkWorkload(
