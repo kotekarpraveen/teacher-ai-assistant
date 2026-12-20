@@ -35,7 +35,11 @@ export async function executeTrackedGeneration<TResult, TContent>(
     });
 
     const error = new Error(cause.message) as Error & { statusCode?: number };
-    error.statusCode = cause.stage === "SAFETY_VIOLATION" ? 422 : 502;
+    error.statusCode =
+      cause.stage === "SAFETY_VIOLATION" ||
+      cause.stage === "WORKLOAD_CHECK_FAILED"
+        ? 422
+        : 502;
     throw error;
   }
 }
