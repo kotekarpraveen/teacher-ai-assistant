@@ -103,6 +103,21 @@ describe("runGenerationPipeline", () => {
     });
   });
 
+  it("rejects output that fails the optional workload gate", async () => {
+    const options = {
+      ...validOptions(),
+      checkWorkload: () => ({
+        isAcceptable: false,
+        reason: "Too many tasks for the requested time",
+      }),
+    };
+
+    await expect(runGenerationPipeline(options)).rejects.toMatchObject({
+      stage: "WORKLOAD_CHECK_FAILED",
+      details: "Too many tasks for the requested time",
+    });
+  });
+
   it("rejects output that fails educational quality checks", async () => {
     const options = {
       ...validOptions(),
