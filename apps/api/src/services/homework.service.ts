@@ -15,6 +15,11 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import {
+  completeTrackedGeneration,
+  executeTrackedGeneration,
+  failTrackedGeneration,
+} from "./generation-execution.service";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -74,126 +79,28 @@ export class HomeworkService {
       inputContext: context as unknown as Prisma.InputJsonValue,
     });
 
-    let result;
+    const { providerResult: result, content: validContent, quality: qualityRes } =
+      await executeTrackedGeneration(genRequest.id, {
+        generate: () => provider.generateHomework(context),
+        getRawOutput: (generationResult) => generationResult.rawOutput,
+        getParsedContent: (generationResult) => generationResult.parsedContent,
+        parseJson: HomeworkOutputValidator.parseJson,
+        validateSchema: HomeworkOutputValidator.validateSchema,
+        checkSafety: HomeworkOutputValidator.checkSafety,
+        checkWorkload: (content) => {
+          const workload = HomeworkOutputValidator.checkWorkload(content, context);
+          return {
+            isAcceptable: workload.isAcceptable,
+            reason: workload.reason,
+          };
+        },
+        checkQuality: (content) =>
+          HomeworkOutputValidator.checkEducationalQuality(content, context),
+      });
+
+    let homework: Awaited<ReturnType<typeof HomeworkRepository.create>>;
     try {
-      result = await provider.generateHomework(context);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "AI provider failed to generate homework";
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "PROVIDER_ERROR",
-        errorMessage: message,
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        "AI provider failed to generate homework",
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    let parsed: unknown;
-    try {
-      parsed =
-        result.parsedContent ||
-        HomeworkOutputValidator.parseJson(result.rawOutput);
-    } catch {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "MALFORMED_JSON",
-        errorMessage: "AI output could not be parsed as valid JSON",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        "Failed to parse AI output into valid JSON",
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const schemaRes = HomeworkOutputValidator.validateSchema(parsed);
-    if (!schemaRes.success || !schemaRes.data) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SCHEMA_VALIDATION_FAILED",
-        errorMessage: schemaRes.error || "Schema validation failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Homework schema validation failed: ${schemaRes.error}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const validContent = schemaRes.data;
-
-    const safetyRes = HomeworkOutputValidator.checkSafety(validContent);
-    if (!safetyRes.isSafe) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SAFETY_VIOLATION",
-        errorMessage: safetyRes.reason || "Safety check failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Safety violation detected: ${safetyRes.reason}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const workloadRes = HomeworkOutputValidator.checkWorkload(validContent);
-    if (!workloadRes.isAcceptable) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "WORKLOAD_VIOLATION",
-        errorMessage: workloadRes.reason || "Workload check failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Workload check failed: ${workloadRes.reason}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const qualityRes = HomeworkOutputValidator.checkEducationalQuality(
-      validContent,
-      context,
-    );
-    if (!qualityRes.isAcceptable) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "QUALITY_VIOLATION",
-        errorMessage: (qualityRes.feedback || []).join(", "),
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Educational quality check failed: ${(qualityRes.feedback || []).join(", ")}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    await GenerationRequestRepository.update(genRequest.id, {
-      status: "COMPLETED",
-      latencyMs: result.latencyMs,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      estimatedCost: result.estimatedCost,
-      outputMetadata: {
-        score: qualityRes.score,
-        taskCount: validContent.tasks.length,
-        estimatedTimeMinutes: validContent.estimatedTimeMinutes,
-      } as Prisma.InputJsonValue,
-      completedAt: new Date(),
-    });
-
-    const homework = await prisma.$transaction(
+      homework = await prisma.$transaction(
       async (tx) => {
         const created = await HomeworkRepository.create(
           {
@@ -231,12 +138,32 @@ export class HomeworkService {
 
         return created;
       },
-      { maxWait: 15000, timeout: 30000 },
-    );
+        { maxWait: 15000, timeout: 30000 },
+      );
+    } catch (error: unknown) {
+      await failTrackedGeneration(
+        genRequest.id,
+        "RESOURCE_PERSISTENCE_FAILED",
+        error,
+      );
+      throw error;
+    }
 
-    await GenerationRequestRepository.update(genRequest.id, {
+    await completeTrackedGeneration(genRequest.id, result, {
       resourceId: homework.id,
+      outputMetadata: {
+        score: qualityRes.score,
+        taskCount: validContent.tasks.length,
+        estimatedTimeMinutes: validContent.estimatedTimeMinutes,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
     });
+
 
     return homework;
   }
