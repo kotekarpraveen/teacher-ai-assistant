@@ -86,7 +86,7 @@ export default function Onboarding() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FDFCF9] py-10 px-4 sm:px-6 lg:px-8 selection:bg-violet-100 selection:text-violet-900">
+    <main className="min-h-screen bg-[var(--app-canvas)] py-10 px-4 sm:px-6 lg:px-8 selection:bg-violet-100 selection:text-violet-900">
       <div className="max-w-2xl mx-auto">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-8">
@@ -96,7 +96,7 @@ export default function Onboarding() {
           <span className="text-xs font-semibold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-200/60">
             Step 1 of 1 &bull; Personalization
           </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--app-text)] tracking-tight mt-2">
             Complete Teacher Profile
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mt-1.5">
@@ -105,7 +105,7 @@ export default function Onboarding() {
         </div>
 
         {/* Form Card */}
-        <Card elevated className="p-6 sm:p-8 bg-white border border-slate-200/80 shadow-md">
+        <Card elevated className="p-6 sm:p-8 bg-[var(--app-surface)] border border-[var(--app-border)] shadow-md">
           {error && (
             <div
               role="alert"
@@ -137,7 +137,7 @@ export default function Onboarding() {
           >
             {/* Section 1: Educator Identity */}
             <div className="space-y-4">
-              <div className="border-b border-slate-100 pb-2">
+              <div className="border-b border-[var(--app-border)] pb-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Educator Identity
                 </h2>
@@ -175,7 +175,7 @@ export default function Onboarding() {
 
             {/* Section 2: Curriculum & Subjects */}
             <div className="space-y-4 pt-2">
-              <div className="border-b border-slate-100 pb-2">
+              <div className="border-b border-[var(--app-border)] pb-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Subjects & Curriculum
                 </h2>
@@ -184,7 +184,7 @@ export default function Onboarding() {
               <div>
                 <label
                   htmlFor="subjects"
-                  className="block text-xs font-semibold text-slate-800 mb-1.5"
+                  className="block text-xs font-semibold text-[var(--app-text)] mb-1.5"
                 >
                   Subjects Taught (comma separated)
                 </label>
@@ -196,7 +196,7 @@ export default function Onboarding() {
                   disabled={isSubmitting}
                   aria-invalid={Boolean(errors.subjects)}
                   aria-describedby={errors.subjects ? "subjects-error" : undefined}
-                  className={`w-full px-3.5 py-2 min-h-[44px] text-sm text-slate-900 bg-white border rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none ${
+                  className={`w-full px-3.5 py-2 min-h-[44px] text-sm text-[var(--app-text)] bg-[var(--app-surface)] border rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none ${
                     errors.subjects
                       ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
                       : "border-slate-300 focus:border-violet-600 focus:ring-2 focus:ring-violet-500/20"
@@ -226,7 +226,7 @@ export default function Onboarding() {
                         className={`inline-flex items-center text-xs px-2.5 py-1 min-h-[32px] rounded-lg border font-medium transition-colors cursor-pointer select-none ${
                           isSelected
                             ? "bg-violet-100 border-violet-300 text-violet-800"
-                            : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            : "bg-slate-50 border-[var(--app-border)] text-slate-600 hover:bg-slate-100 hover:text-[var(--app-text)]"
                         }`}
                       >
                         {isSelected ? "✓ " : "+ "}
@@ -288,7 +288,7 @@ export default function Onboarding() {
             </div>
 
             {/* Submit Action */}
-            <div className="pt-4 border-t border-slate-100">
+            <div className="pt-4 border-t border-[var(--app-border)]">
               <Button
                 type="submit"
                 variant="ai"
