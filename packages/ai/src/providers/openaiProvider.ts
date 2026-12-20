@@ -24,11 +24,13 @@ import { QuizPromptBuilder } from "../prompts/quizPromptBuilder";
 import { QuizOutputValidator } from "../validation/quizOutputValidator";
 import { HomeworkPromptBuilder } from "../prompts/homeworkPromptBuilder";
 import { HomeworkOutputValidator } from "../validation/homeworkOutputValidator";
+import { ProviderRequestError } from "./providerError";
 
 export interface OpenAIProviderOptions {
   apiKey: string;
   model?: string;
   baseUrl?: string;
+  timeoutMs?: number;
 }
 
 interface OpenAIChatResponse {
@@ -47,6 +49,7 @@ export class OpenAIProvider implements AIProvider {
   private readonly apiKey: string;
   private readonly model: string;
   private readonly baseUrl: string;
+  private readonly timeoutMs: number;
 
   constructor(options: OpenAIProviderOptions) {
     if (!options.apiKey) {
@@ -55,6 +58,7 @@ export class OpenAIProvider implements AIProvider {
     this.apiKey = options.apiKey;
     this.model = options.model || "gpt-4o-mini";
     this.baseUrl = options.baseUrl || "https://api.openai.com/v1";
+    this.timeoutMs = Math.max(1000, options.timeoutMs ?? 30_000);
   }
 
   async generateLesson(
@@ -89,10 +93,16 @@ export class OpenAIProvider implements AIProvider {
           response_format: { type: "json_object" },
           temperature: 0.7,
         }),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
-      throw new Error(`OpenAI connection failed: ${msg}`, { cause: err });
+      throw new ProviderRequestError(
+        `OpenAI connection failed: ${msg}`,
+        true,
+        undefined,
+        { cause: err },
+      );
     }
 
     if (!response.ok) {
@@ -102,8 +112,16 @@ export class OpenAIProvider implements AIProvider {
       } catch {
         // ignore
       }
-      throw new Error(
+      const retryable =
+        response.status === 408 ||
+        response.status === 409 ||
+        response.status === 425 ||
+        response.status === 429 ||
+        response.status >= 500;
+      throw new ProviderRequestError(
         `OpenAI API request failed with status ${response.status}: ${errorBody || response.statusText}`,
+        retryable,
+        response.status,
       );
     }
 
@@ -178,8 +196,16 @@ export class OpenAIProvider implements AIProvider {
       } catch {
         // ignore
       }
-      throw new Error(
+      const retryable =
+        response.status === 408 ||
+        response.status === 409 ||
+        response.status === 425 ||
+        response.status === 429 ||
+        response.status >= 500;
+      throw new ProviderRequestError(
         `OpenAI API request failed with status ${response.status}: ${errorBody || response.statusText}`,
+        retryable,
+        response.status,
       );
     }
 
@@ -253,8 +279,16 @@ export class OpenAIProvider implements AIProvider {
       } catch {
         // ignore
       }
-      throw new Error(
+      const retryable =
+        response.status === 408 ||
+        response.status === 409 ||
+        response.status === 425 ||
+        response.status === 429 ||
+        response.status >= 500;
+      throw new ProviderRequestError(
         `OpenAI API request failed with status ${response.status}: ${errorBody || response.statusText}`,
+        retryable,
+        response.status,
       );
     }
 
@@ -328,8 +362,16 @@ export class OpenAIProvider implements AIProvider {
       } catch {
         // ignore
       }
-      throw new Error(
+      const retryable =
+        response.status === 408 ||
+        response.status === 409 ||
+        response.status === 425 ||
+        response.status === 429 ||
+        response.status >= 500;
+      throw new ProviderRequestError(
         `OpenAI API request failed with status ${response.status}: ${errorBody || response.statusText}`,
+        retryable,
+        response.status,
       );
     }
 
