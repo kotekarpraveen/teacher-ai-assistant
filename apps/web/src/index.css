@@ -27,7 +27,7 @@
   --color-violet-100: #dce9dd;
   --color-violet-200: #c5d9c7;
   --color-violet-300: #a9c5ad;
-  --color-violet-400: #71977b;
+  --color-violet-400: #527b60;
   --color-violet-500: #527b60;
   --color-violet-600: #315f49;
   --color-violet-700: #244c3b;
@@ -37,12 +37,32 @@
   --color-indigo-100: #dce9dd;
   --color-indigo-200: #c5d9c7;
   --color-indigo-300: #a9c5ad;
-  --color-indigo-400: #71977b;
+  --color-indigo-400: #527b60;
   --color-indigo-500: #527b60;
   --color-indigo-600: #315f49;
   --color-indigo-700: #244c3b;
   --color-indigo-800: #1d3e30;
   --color-indigo-900: #183629;
+  --color-sky-50: #f0f5ef;
+  --color-sky-100: #dce9dd;
+  --color-sky-200: #c7d5c8;
+  --color-sky-300: #a9c5ad;
+  --color-sky-400: #71977b;
+  --color-sky-500: #527b60;
+  --color-sky-600: #315f49;
+  --color-sky-700: #244c3b;
+  --color-sky-800: #1d3e30;
+  --color-sky-900: #183629;
+  --color-blue-50: #f0f5ef;
+  --color-blue-100: #dce9dd;
+  --color-blue-200: #c7d5c8;
+  --color-blue-300: #a9c5ad;
+  --color-blue-400: #71977b;
+  --color-blue-500: #527b60;
+  --color-blue-600: #315f49;
+  --color-blue-700: #244c3b;
+  --color-blue-800: #1d3e30;
+  --color-blue-900: #183629;
 
   /* Status colours retain their established meaning */
   --color-teal-700: #087f78;
