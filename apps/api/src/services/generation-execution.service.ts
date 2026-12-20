@@ -59,10 +59,24 @@ export async function completeTrackedGeneration<TResult>(
   },
 ): Promise<void> {
   const metrics = metadata.getMetrics(providerResult);
+  const providerDetails =
+    typeof providerResult === "object" && providerResult !== null
+      ? (providerResult as { provider?: unknown; model?: unknown })
+      : {};
+  const provider =
+    typeof providerDetails.provider === "string"
+      ? providerDetails.provider
+      : undefined;
+  const model =
+    typeof providerDetails.model === "string"
+      ? providerDetails.model
+      : undefined;
 
   await GenerationRequestRepository.update(generationRequestId, {
     status: "COMPLETED",
     resourceId: metadata.resourceId,
+    ...(provider ? { provider } : {}),
+    ...(model ? { model } : {}),
     outputMetadata: metadata.outputMetadata,
     ...metrics,
     completedAt: new Date(),
