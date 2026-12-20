@@ -77,6 +77,33 @@ describe("runGenerationPipeline", () => {
     });
   });
 
+  it("runs resource-specific preprocessing before schema validation", async () => {
+    const options = {
+      ...validOptions(),
+      transformParsedOutput: (value: unknown) => ({
+        ...(value as Content),
+        title: "Hydrated lesson",
+      }),
+    };
+
+    const result = await runGenerationPipeline(options);
+    expect(result.content).toEqual({ title: "Hydrated lesson" });
+  });
+
+  it("classifies resource-specific preprocessing failures as schema failures", async () => {
+    const options = {
+      ...validOptions(),
+      transformParsedOutput: () => {
+        throw new Error("Visual schema is invalid");
+      },
+    };
+
+    await expect(runGenerationPipeline(options)).rejects.toMatchObject({
+      stage: "SCHEMA_VALIDATION_FAILED",
+      details: "Visual schema is invalid",
+    });
+  });
+
   it("rejects schema-invalid output", async () => {
     const options = {
       ...validOptions(),
