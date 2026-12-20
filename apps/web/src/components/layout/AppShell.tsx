@@ -8,7 +8,7 @@ export const AppShell: React.FC = () => {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FC] text-slate-900">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F8F8FF] text-[#20213F]">
       <Sidebar />
 
       <MobileNav
