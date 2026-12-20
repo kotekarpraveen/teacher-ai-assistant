@@ -113,7 +113,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
         aria-current={isActive ? "page" : undefined}
         className={`flex items-center space-x-3.5 px-3.5 py-3 min-h-[44px] rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 active:scale-[0.99] select-none ${
           isActive
-            ? "bg-violet-600 text-white font-semibold shadow-xs"
+            ? "bg-[#6254DC] text-white font-semibold shadow-xs"
             : "text-slate-300 hover:bg-slate-900/90 active:bg-slate-900 hover:text-white"
         }`}
       >
@@ -143,7 +143,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
       <div
         ref={drawerRef}
         tabIndex={-1}
-        className="fixed inset-y-0 left-0 flex flex-col w-72 max-w-[85vw] bg-[#0B1120] text-slate-100 shadow-2xl z-50 border-r border-slate-800/80 focus:outline-none overscroll-contain"
+        className="fixed inset-y-0 left-0 flex flex-col w-72 max-w-[85vw] bg-[#17183A] text-slate-100 shadow-2xl z-50 border-r border-slate-800/80 focus:outline-none overscroll-contain"
       >
         {/* Drawer Header */}
         <div className="flex items-center justify-between h-16 px-5 border-b border-slate-800/80 flex-shrink-0">
@@ -166,7 +166,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 active:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-400 cursor-pointer inline-flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 active:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#a9a2ff] cursor-pointer inline-flex items-center justify-center"
           >
             <svg
               className="w-5 h-5"
@@ -203,7 +203,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
                 Create
               </span>
-              <span className="text-[9px] font-medium text-violet-400 uppercase tracking-widest bg-violet-950/60 border border-violet-800/50 px-1.5 py-0.2 rounded-full">
+              <span className="text-[9px] font-medium text-[#c5c0ff] uppercase tracking-widest bg-[#292653] border border-[#6254DC]/40 px-1.5 py-0.2 rounded-full">
                 AI
               </span>
             </div>
