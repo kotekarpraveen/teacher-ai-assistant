@@ -117,6 +117,8 @@ body { font-family: var(--font-sans); }
   .border-white, .border-slate-100, .border-slate-200, .border-slate-300, .border-gray-200 { border-color: var(--app-border) !important; }
   .divide-slate-100 > :not([hidden]) ~ :not([hidden]), .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--app-border) !important; }
   /* Theme-aware tinted panels and badges used across dialogs, status and resource cards. */
+  [class~="bg-slate-50/70"], [class~="bg-slate-50/80"], [class~="bg-slate-100/80"], [class~="bg-gray-50/70"] { background-color: #223328 !important; }
+  [class~="bg-violet-50/40"], [class~="bg-violet-50/50"], [class~="bg-violet-50/60"], [class~="bg-indigo-50/70"], [class~="bg-sky-50/40"], [class~="bg-blue-50/40"] { background-color: #263b2d !important; }
   [class~="bg-violet-50"], [class~="bg-violet-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"] { background-color: #263b2d !important; }
   [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-teal-50"], [class~="bg-teal-100"] { background-color: #1d392b !important; }
   [class~="bg-rose-50"], [class~="bg-rose-100"], [class~="bg-red-50"], [class~="bg-red-100"] { background-color: #3b2726 !important; }
@@ -129,7 +131,7 @@ body { font-family: var(--font-sans); }
   [class~="border-emerald-100"], [class~="border-emerald-200"], [class~="border-teal-100"] { border-color: #315b42 !important; }
   [class~="border-rose-100"], [class~="border-rose-200"], [class~="border-red-100"], [class~="border-red-200"] { border-color: #65403a !important; }
   [class~="border-amber-100"], [class~="border-amber-200"], [class~="border-yellow-100"] { border-color: #65532e !important; }
-  [class~="from-white"], [class~="via-white"], [class~="to-white"] { --tw-gradient-from: var(--app-surface) var(--tw-gradient-from-position) !important; --tw-gradient-to: var(--app-surface) var(--tw-gradient-to-position) !important; }
+  [class~="from-white"] { --tw-gradient-from: var(--app-surface) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(27 43 33 / 0) !important; }\n  [class~="via-white"] { --tw-gradient-via: var(--app-surface) var(--tw-gradient-via-position) !important; }\n  [class~="to-white"] { --tw-gradient-to: var(--app-canvas) var(--tw-gradient-to-position) !important; }
   input, textarea, select { color: var(--app-text); }
   input::placeholder, textarea::placeholder { color: #9bad9e; }
   .shadow-sm, .shadow, .shadow-md { box-shadow: 0 2px 12px rgba(0,0,0,.22) !important; }
