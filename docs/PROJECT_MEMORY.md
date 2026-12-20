@@ -94,13 +94,11 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 - Preserve latency, token usage, estimated cost, quality metadata and resource ID tracking.
 - Keep completion after successful resource persistence; persistence failures must remain failed generations.
 
-### Priority 4: Provider resilience
+### Priority 4: Verify provider resilience
 
-- Inspect the existing provider abstraction and fallback implementation before adding anything.
-- Add bounded retries only for transient, retryable failures.
-- Avoid retrying validation/safety failures as if they were provider outages.
-- Track the actual provider/model that produced the accepted result.
-- Add tests for timeout, rate-limit, invalid response, fallback success and all-providers-failed scenarios.
+- Bounded transient-only retries, request timeout, malformed-response handling, English-only sample fallback and actual provider/model tracking are implemented.
+- Validate deployed environment settings and teacher-facing fallback labelling.
+- Add API/service-level integration tests proving validation failures do not retry or fallback.
 
 ### Priority 5: Quality and operational visibility
 
@@ -122,7 +120,23 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 - Pipeline tests cover typed workload failures and resource-specific preprocessing in addition to the original validation gates.
 - **Verification caveat:** the CI workflow was updated to run for feature-branch pushes and pull requests targeting any branch. Runs #42–#44 were cancelled before test steps; runs #48 and #49 were in progress at dependency installation at the latest check. Do not claim CI or tests passed until a completed successful run is visible.
 
-## 8. Open decisions / items to verify
+## 8. Provider resilience (current implementation)
+
+- PR #6's older fallback implementation was reviewed but not copied unchanged because it fell back on any provider exception.
+- `ProviderRequestError` classifies transient vs permanent provider failures.
+- OpenAI requests use a bounded configurable timeout (default 30 seconds).
+- Network/timeout, HTTP 408/409/425/429/5xx, malformed API JSON and empty completion responses are retryable.
+- Permanent HTTP errors (for example 400/401/403/404) are not retried.
+- `ResilientAIProvider` uses bounded exponential backoff (maximum three total primary attempts by default).
+- After transient retries are exhausted, deterministic mock fallback is enabled by default for English requests only. Kannada requests do not receive silent English fallback.
+- Fallback result is labelled `MOCK_FALLBACK` / `mock-pedagogy-v1`.
+- The shared schema, safety, workload and quality gates remain downstream; their failures are not retried or bypassed by provider fallback.
+- Successful generation tracking now persists the actual provider and model returned by the accepted result.
+- Environment controls: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
+- Regression tests cover transient retries, non-retryable errors, fallback, Kannada protection, malformed completions and provider/model tracking.
+- CI run #52 had 3 stale assertion failures after lint and typecheck passed; those assertions were corrected. Latest head CI runs #93/#94 are queued, not yet verified.
+
+## 9. Open decisions / items to verify
 
 - Current live status and CI results for PRs #14, #15 and #16.
 - Whether PR #6's provider fallback implementation is still the correct base to extend; inspect its current diff and branch before reusing it.
@@ -130,7 +144,7 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 - Final production hosting and operational monitoring configuration.
 - Which curriculum sources have been fully reviewed and can legitimately be marked verified.
 
-## 9. Session start checklist for ChatGPT or a new contributor
+## 10. Session start checklist for ChatGPT or a new contributor
 
 1. Read this file first.
 2. Read `docs/DEVELOPMENT_STATUS.md` for the latest snapshot.
@@ -143,7 +157,7 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 9. Update this file when product decisions, architecture or durable project direction changes.
 10. Clearly distinguish implemented, committed, CI-verified, merged and deployed work.
 
-## 10. Required end-of-session handover format
+## 11. Required end-of-session handover format
 
 Every development session should update the status document with:
 
