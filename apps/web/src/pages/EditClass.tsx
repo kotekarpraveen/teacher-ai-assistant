@@ -49,7 +49,7 @@ export default function EditClass() {
       <div
         role="status"
         aria-label="Loading class for editing"
-        className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl border border-slate-200/80 shadow-xs max-w-2xl mx-auto"
+        className="flex flex-col items-center justify-center p-12 bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-xs max-w-2xl mx-auto"
       >
         <div className="w-8 h-8 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-sm text-slate-500 font-medium">Loading class data...</p>
@@ -61,9 +61,9 @@ export default function EditClass() {
     return (
       <div
         role="alert"
-        className="max-w-2xl mx-auto p-8 bg-white rounded-2xl border border-slate-200/80 shadow-xs text-center space-y-4"
+        className="max-w-2xl mx-auto p-8 bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-xs text-center space-y-4"
       >
-        <h2 className="text-lg font-bold text-slate-900">Class Not Found</h2>
+        <h2 className="text-lg font-bold text-[var(--app-text)]">Class Not Found</h2>
         <p className="text-sm text-slate-500">
           {(error as any)?.response?.data?.error || "The requested class does not exist or you do not have permission to edit it."}
         </p>
@@ -83,7 +83,7 @@ export default function EditClass() {
       <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-sm text-slate-500">
         <Link
           to="/classes"
-          className="hover:text-slate-900 transition-colors flex items-center focus:outline-none focus-visible:underline"
+          className="hover:text-[var(--app-text)] transition-colors flex items-center focus:outline-none focus-visible:underline"
         >
           <svg
             className="w-4 h-4 mr-1 text-slate-400"
@@ -104,18 +104,18 @@ export default function EditClass() {
         <span aria-hidden="true">/</span>
         <Link
           to={`/classes/${classItem.id}`}
-          className="hover:text-slate-900 transition-colors focus:outline-none focus-visible:underline truncate max-w-[200px]"
+          className="hover:text-[var(--app-text)] transition-colors focus:outline-none focus-visible:underline truncate max-w-[200px]"
         >
           {classItem.name}
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-slate-900 font-medium">Edit</span>
+        <span className="text-[var(--app-text)] font-medium">Edit</span>
       </nav>
 
       {/* Form Card */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div className="mb-6 pb-4 border-b border-slate-100">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+      <div className="bg-[var(--app-surface)] p-6 sm:p-8 rounded-2xl border border-[var(--app-border)] shadow-xs">
+        <div className="mb-6 pb-4 border-b border-[var(--app-border)]">
+          <h1 className="text-2xl font-bold text-[var(--app-text)] tracking-tight">
             Edit Class
           </h1>
           <p className="text-sm text-slate-500 mt-1">
