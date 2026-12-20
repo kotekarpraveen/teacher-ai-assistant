@@ -8,6 +8,7 @@ export type GenerationPipelineStage =
   | "MALFORMED_JSON"
   | "SCHEMA_VALIDATION_FAILED"
   | "SAFETY_VIOLATION"
+  | "WORKLOAD_CHECK_FAILED"
   | "QUALITY_CHECK_FAILED";
 
 export class GenerationPipelineError extends Error {
@@ -38,6 +39,10 @@ export interface GenerationPipelineOptions<TResult, TContent> {
     error?: string;
   };
   checkSafety: (content: TContent) => SafetyCheckResult;
+  checkWorkload?: (content: TContent) => {
+    isAcceptable: boolean;
+    reason?: string;
+  };
   checkQuality: (content: TContent) => EducationalQualityResult;
 }
 
@@ -98,6 +103,17 @@ export async function runGenerationPipeline<TResult, TContent>(
       "Generated content failed the safety check",
       safety.reason || "Safety check failed",
     );
+  }
+
+  if (options.checkWorkload) {
+    const workload = options.checkWorkload(schema.data);
+    if (!workload.isAcceptable) {
+      throw new GenerationPipelineError(
+        "WORKLOAD_CHECK_FAILED",
+        "Generated content failed the workload check",
+        workload.reason || "Workload check failed",
+      );
+    }
   }
 
   const quality = options.checkQuality(schema.data);
