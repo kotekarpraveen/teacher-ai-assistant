@@ -61,6 +61,32 @@ export class OpenAIProvider implements AIProvider {
     this.timeoutMs = Math.max(1000, options.timeoutMs ?? 30_000);
   }
 
+  private async readCompletionResponse(
+    response: Response,
+  ): Promise<OpenAIChatResponse> {
+    let data: OpenAIChatResponse;
+    try {
+      data = (await response.json()) as OpenAIChatResponse;
+    } catch (error: unknown) {
+      throw new ProviderRequestError(
+        "OpenAI returned an invalid JSON response",
+        true,
+        undefined,
+        { cause: error },
+      );
+    }
+
+    const content = data.choices?.[0]?.message?.content;
+    if (typeof content !== "string" || !content.trim()) {
+      throw new ProviderRequestError(
+        "OpenAI returned an empty or malformed completion",
+        true,
+      );
+    }
+
+    return data;
+  }
+
   async generateLesson(
     context: LessonGenerationContext,
   ): Promise<LessonGenerationResult> {
@@ -125,7 +151,7 @@ export class OpenAIProvider implements AIProvider {
       );
     }
 
-    const data = (await response.json()) as OpenAIChatResponse;
+    const data = await this.readCompletionResponse(response);
     const latencyMs = Math.max(1, Date.now() - startTime);
     const rawOutput = data.choices?.[0]?.message?.content || "{}";
     const inputTokens = data.usage?.prompt_tokens || 0;
@@ -215,7 +241,7 @@ export class OpenAIProvider implements AIProvider {
       );
     }
 
-    const data = (await response.json()) as OpenAIChatResponse;
+    const data = await this.readCompletionResponse(response);
     const latencyMs = Math.max(1, Date.now() - startTime);
     const rawOutput = data.choices?.[0]?.message?.content || "{}";
     const inputTokens = data.usage?.prompt_tokens || 0;
@@ -304,7 +330,7 @@ export class OpenAIProvider implements AIProvider {
       );
     }
 
-    const data = (await response.json()) as OpenAIChatResponse;
+    const data = await this.readCompletionResponse(response);
     const latencyMs = Math.max(1, Date.now() - startTime);
     const rawOutput = data.choices?.[0]?.message?.content || "{}";
     const inputTokens = data.usage?.prompt_tokens || 0;
@@ -393,7 +419,7 @@ export class OpenAIProvider implements AIProvider {
       );
     }
 
-    const data = (await response.json()) as OpenAIChatResponse;
+    const data = await this.readCompletionResponse(response);
     const latencyMs = Math.max(1, Date.now() - startTime);
     const rawOutput = data.choices?.[0]?.message?.content || "{}";
     const inputTokens = data.usage?.prompt_tokens || 0;
