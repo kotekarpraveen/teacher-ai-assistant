@@ -33,7 +33,7 @@ export default function Signup() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FDFCF9] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 selection:bg-violet-100 selection:text-violet-900">
+    <main className="min-h-screen bg-[var(--app-canvas)] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 selection:bg-violet-100 selection:text-violet-900">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-6">
@@ -43,15 +43,15 @@ export default function Signup() {
           <span className="text-xs font-semibold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-200/60">
             Get Started
           </span>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight mt-2">
+          <h2 className="text-xl font-bold text-[var(--app-text)] tracking-tight mt-2">
             Teacher AI Assistant
           </h2>
         </div>
 
         {/* Auth Card */}
-        <Card elevated className="p-6 sm:p-8 bg-white border border-slate-200/80 shadow-md">
+        <Card elevated className="p-6 sm:p-8 bg-[var(--app-surface)] border border-[var(--app-border)] shadow-md">
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sign Up</h1>
+            <h1 className="text-2xl font-bold text-[var(--app-text)] tracking-tight">Sign Up</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               Create your account to start generating structured lesson plans, quizzes, and classroom materials.
             </p>
@@ -127,7 +127,7 @@ export default function Signup() {
             </div>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+          <div className="mt-6 pt-5 border-t border-[var(--app-border)] text-center">
             <Link
               to="/login"
               className="inline-flex items-center justify-center min-h-[44px] px-3 text-xs sm:text-sm font-medium text-violet-700 hover:text-violet-800 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 rounded-lg"
