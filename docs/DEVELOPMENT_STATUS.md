@@ -12,7 +12,7 @@ Harden the shared AI generation pipeline with bounded provider retries, request 
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base: `feat/unified-resource-provenance-engine` (stacked PR).
-- Latest implementation commit: `e87c2b68028aa4935bc2b473b9ddbd7d61cea740`.
+- Latest implementation commit: `e16059a7b6560afda8ae96243856d282cacc86b9`.
 - PR #16 was open and mergeable at the latest status check.
 - PR #14 and #15 remain open drafts in the dependency stack.
 - PR #6 remains open against `main`; its fallback approach was reviewed and reimplemented/hardened on this feature branch rather than merging its older diff into the stacked branch.
@@ -61,15 +61,16 @@ The previous completed CI run #52 failed during unit tests after lint and typech
 - No successful full CI run is claimed yet.
 
 For latest head `e87c2b6`:
-- Run #93: push event, queued.
-- Run #94: pull_request event, queued.
-- Latest observed state: both runs queued; lint, typecheck, unit, build and E2E have not yet been re-verified on this exact head.
+- Runs #93/#94 for the previous head were cancelled as newer commits arrived.
+- Run #99: push event for latest head `e16059a` — queued.
+- Run #100: pull_request event for latest head `e16059a` — pending.
+- Latest observed state: run #99 is queued; lint, typecheck, unit, build and E2E have not yet been re-verified on this exact head.
 
 ## Pending work
 
 ### P0 — CI and PR stack
 
-- [ ] Wait for runs #93 and #94; fix any lint, typecheck, unit, build or E2E failures.
+- [ ] Wait for runs #99 and #100; fix any lint, typecheck, unit, build or E2E failures.
 - [ ] Confirm all checks on the exact latest PR #16 head.
 - [ ] Review PR #14 → #15 → #16 dependency order and mergeability before any merge.
 
