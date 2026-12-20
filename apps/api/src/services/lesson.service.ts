@@ -145,7 +145,7 @@ export class LessonService {
     let lesson: Awaited<ReturnType<typeof LessonRepository.create>>;
     try {
       lesson = await prisma.$transaction(
-      async (tx) => {
+        async (tx) => {
         const created = await LessonRepository.create(
           {
             teacherId,
@@ -180,7 +180,7 @@ export class LessonService {
         );
 
         return created;
-      },
+        },
         { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
@@ -205,7 +205,6 @@ export class LessonService {
         estimatedCost: generationResult.estimatedCost,
       }),
     });
-
 
     return lesson;
   }
