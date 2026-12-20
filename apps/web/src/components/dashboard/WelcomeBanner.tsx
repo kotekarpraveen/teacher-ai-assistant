@@ -1,80 +1,69 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { Badge } from "../common/Badge";
 
 export const WelcomeBanner: React.FC = () => {
   const { user, profile } = useAuthStore();
-
-  const displayName = profile?.displayName || user?.email || "Teacher";
-
-  // Derive initial for decorative teacher avatar
-  const initial = (profile?.displayName || user?.email || "T")
-    .replace(/^Ms\.\s*|^Mr\.\s*|^Mrs\.\s*|^Dr\.\s*/i, "")
-    .trim()
-    .charAt(0)
-    .toUpperCase() || "T";
+  const displayName = profile?.displayName || user?.email?.split("@")[0] || "Teacher";
+  const firstName = displayName.trim().split(/\s+/)[0] || "Teacher";
+  const initial = firstName.charAt(0).toUpperCase() || "T";
 
   return (
-    <section
-      className="relative overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-violet-50/30 rounded-2xl p-5 sm:p-6 md:p-8 border border-slate-200/80 shadow-xs"
-      aria-labelledby="welcome-heading"
-    >
-      {/* Decorative ambient background blur */}
-      <div
-        className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-100/40 blur-2xl"
-        aria-hidden="true"
-      />
-
-      <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <div className="flex items-start gap-4">
-          {/* Avatar medallion */}
-          <div
-            className="flex-shrink-0 w-12 h-12 rounded-xl bg-violet-600 text-white font-bold text-lg flex items-center justify-center shadow-xs select-none"
-            aria-hidden="true"
-          >
-            {initial}
+    <section aria-labelledby="welcome-heading" className="relative isolate overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-sm">
+      <div className="absolute inset-y-0 right-0 -z-10 hidden w-[48%] bg-gradient-to-bl from-violet-50 via-indigo-50/70 to-white lg:block" aria-hidden="true" />
+      <div className="absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full border-[36px] border-violet-100/50" aria-hidden="true" />
+      <div className="grid gap-8 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:p-9">
+        <div>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-violet-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-violet-600" /> Your teaching workspace
+            </span>
+            {profile?.curriculumBoard && <Badge variant="primary">{profile.curriculumBoard}</Badge>}
           </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-200/70">
-                Workspace
-              </span>
-              {profile?.curriculumBoard && (
-                <Badge variant="primary">{profile.curriculumBoard} Board</Badge>
-              )}
-            </div>
-
-            <h1
-              id="welcome-heading"
-              className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight break-words"
-            >
-              Welcome, {displayName}
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-600 leading-relaxed max-w-2xl">
-              {profile?.teachingRole
-                ? `${profile.teachingRole} · Ready to prepare structured, classroom-ready materials.`
-                : "Ready to prepare structured, classroom-ready materials."}
-            </p>
+          <h1 id="welcome-heading" className="max-w-2xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl lg:text-[34px] lg:leading-[1.18]">
+            Good to see you, {firstName}.
+            <span className="mt-1 block text-slate-500">Let’s make today’s teaching easier.</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+            Plan engaging lessons, prepare classroom resources and keep your teaching work organised in one place.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row">
+            <Link to="/create/lesson" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" /></svg>
+              Create a lesson
+            </Link>
+            <Link to="/classes" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100">
+              Manage my classes
+            </Link>
           </div>
         </div>
-
-        {/* Profile Context Chips */}
-        {profile && (
-          <div className="flex flex-wrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-200/70">
-            {profile.subjects?.map((sub) => (
-              <Badge key={sub} variant="neutral">
-                {sub}
-              </Badge>
-            ))}
-            {profile.experienceLevel && (
-              <Badge variant="secondary">
-                {profile.experienceLevel} exp
-              </Badge>
+        <div className="relative hidden lg:block">
+          <div className="rounded-2xl border border-white bg-white/80 p-5 shadow-lg shadow-indigo-900/[0.06] backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500">Teaching profile</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">Personalised</span>
+            </div>
+            <div className="mt-5 flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-lg font-semibold text-white shadow-md shadow-violet-500/20">{initial}</span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">{displayName}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-500">{profile?.teachingRole || "Teacher workspace"}</p>
+              </div>
+            </div>
+            {profile?.subjects?.length ? (
+              <div className="mt-5 border-t border-slate-100 pt-4">
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Your subjects</p>
+                <div className="flex flex-wrap gap-2">{profile.subjects.slice(0, 4).map((subject) => <span key={subject} className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-700">{subject}</span>)}</div>
+              </div>
+            ) : (
+              <div className="mt-5 border-t border-slate-100 pt-4">
+                <p className="text-xs leading-5 text-slate-500">Complete your teaching profile to personalise generated resources.</p>
+                <Link to="/profile" className="mt-2 inline-flex text-xs font-semibold text-violet-700 hover:text-violet-900">Complete profile →</Link>
+              </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
