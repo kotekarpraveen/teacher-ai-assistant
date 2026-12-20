@@ -22,7 +22,7 @@ export const Sidebar: React.FC = () => {
         key={item.name}
         to={item.href}
         aria-current={isActive ? "page" : undefined}
-        className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#17183A] ${
+        className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#244C3B] ${
           isActive
             ? "bg-white text-[#25134f] shadow-sm"
             : "text-slate-300 hover:bg-white/[0.08] hover:text-white"
@@ -30,23 +30,23 @@ export const Sidebar: React.FC = () => {
       >
         <Icon
           className={`h-[18px] w-[18px] flex-shrink-0 transition-colors ${
-            isActive ? "text-[#5144C7]" : "text-slate-400 group-hover:text-[#d9d6ff]"
+            isActive ? "text-[#315F49]" : "text-slate-400 group-hover:text-[#dce9dd]"
           }`}
           aria-hidden="true"
         />
         <span>{item.name}</span>
-        {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#8175F0]" aria-hidden="true" />}
+        {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#71977B]" aria-hidden="true" />}
       </Link>
     );
   };
 
   return (
     <aside
-      className="hidden md:flex md:w-[260px] md:fixed md:inset-y-0 md:flex-col bg-[#17183A] text-slate-100 border-r border-white/[0.06] z-30 select-none"
+      className="hidden md:flex md:w-[260px] md:fixed md:inset-y-0 md:flex-col bg-[#244C3B] text-slate-100 border-r border-white/[0.06] z-30 select-none"
       aria-label="Main Navigation"
     >
       <Link to="/dashboard" className="flex h-[76px] items-center gap-3 border-b border-white/[0.07] px-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-300">
-        <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#8175F0] to-[#5144C7] text-white text-lg font-bold shadow-lg shadow-[#0D0E2B]/40">
+        <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#71977B] to-[#315F49] text-white text-lg font-bold shadow-lg shadow-[#0D0E2B]/40">
           T
         </span>
         <span className="min-w-0">
@@ -70,7 +70,7 @@ export const Sidebar: React.FC = () => {
             <div id="create-nav-heading" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
               Create resources
             </div>
-            <span className="rounded-full border border-[#a9a2ff]/25 bg-[#8175F0]/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-violet-200">
+            <span className="rounded-full border border-[#a9c5ad]/25 bg-[#71977B]/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-violet-200">
               AI
             </span>
           </div>
