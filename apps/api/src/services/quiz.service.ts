@@ -101,52 +101,60 @@ export class QuizService {
       });
 
     // Critical Requirement: Server-authoritative calculation of totalMarks
-    const authoritativeTotalMarks = QuizOutputValidator.calculateTotalMarks(validContent);
+    const authoritativeTotalMarks =
+      QuizOutputValidator.calculateTotalMarks(validContent);
 
-    const quiz = await prisma.$transaction(
-      async (tx) => {
-        const created = await QuizRepository.create(
-          {
-            teacherId,
-            classId: targetClass.id,
-            generationRequestId: genRequest.id,
-            title: validContent.title,
-            subject: validContent.subject,
-            topic: validContent.topic,
-            curriculumBoard: targetClass.curriculumBoard,
-            provenance: provenance as unknown as Prisma.InputJsonValue,
-            difficulty: data.difficulty || "MEDIUM",
-            durationMinutes: validContent.durationMinutes || data.durationMinutes || 20,
-            totalMarks: authoritativeTotalMarks,
-            instructions: validContent.instructions || null,
-            status: "DRAFT",
-            questions: validContent.questions,
-          },
-          tx,
-        );
+    let quiz: Awaited<ReturnType<typeof QuizRepository.create>>;
+    try {
+      quiz = await prisma.$transaction(
+        async (tx) => {
+          const created = await QuizRepository.create(
+            {
+              teacherId,
+              classId: targetClass.id,
+              generationRequestId: genRequest.id,
+              title: validContent.title,
+              subject: validContent.subject,
+              topic: validContent.topic,
+              curriculumBoard: targetClass.curriculumBoard,
+              provenance: provenance as unknown as Prisma.InputJsonValue,
+              difficulty: data.difficulty || "MEDIUM",
+              durationMinutes:
+                validContent.durationMinutes || data.durationMinutes || 20,
+              totalMarks: authoritativeTotalMarks,
+              instructions: validContent.instructions || null,
+              status: "DRAFT",
+              questions: validContent.questions,
+            },
+            tx,
+          );
 
-        await ContentSyncService.syncResource(
-          {
-            teacherId,
-            type: "QUIZ",
-            resourceId: created.id,
-            title: created.title,
-            subject: created.subject,
-            topic: created.topic,
-            difficulty: created.difficulty,
-            classId: created.classId,
-            status: created.status,
-            archivedAt: created.archivedAt,
-          },
-          tx,
-        );
+          await ContentSyncService.syncResource(
+            {
+              teacherId,
+              type: "QUIZ",
+              resourceId: created.id,
+              title: created.title,
+              subject: created.subject,
+              topic: created.topic,
+              difficulty: created.difficulty,
+              classId: created.classId,
+              status: created.status,
+              archivedAt: created.archivedAt,
+            },
+            tx,
+          );
 
-        return created;
-      },
+          return created;
+        },
         { maxWait: 15000, timeout: 30000 },
       );
     } catch (error: unknown) {
-      await failTrackedGeneration(genRequest.id, "RESOURCE_PERSISTENCE_FAILED", error);
+      await failTrackedGeneration(
+        genRequest.id,
+        "RESOURCE_PERSISTENCE_FAILED",
+        error,
+      );
       throw error;
     }
 
@@ -164,7 +172,6 @@ export class QuizService {
         estimatedCost: generationResult.estimatedCost,
       }),
     });
-
 
     return quiz;
   }
