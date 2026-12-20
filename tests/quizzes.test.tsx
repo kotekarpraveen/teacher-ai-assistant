@@ -157,6 +157,6 @@ describe("Quiz Generation UI Components", () => {
     expect(
       screen.getByTestId("quick-create-quiz").getAttribute("href"),
     ).toBe("/create/quiz");
-    expect(screen.getByText("AI Ready")).toBeDefined();
+    expect(screen.getByText("Ready to create")).toBeDefined();
   });
 });
