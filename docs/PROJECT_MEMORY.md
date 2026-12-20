@@ -83,17 +83,16 @@ Build a reliable, reusable AI teaching assistant for teachers, with curriculum-a
 - Run or wait for repository CI; resolve all lint, type-check, unit, build and E2E failures.
 - Review the pipeline tests and types against the actual package configuration.
 
-### Priority 2: Integrate the pipeline into all generation services
+### Priority 2: Verify all four generation integrations
 
-Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPipeline`, preserving resource-specific validation rules and lesson visual validation/provenance behaviour.
+Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` through the shared API tracking helper. Preserve resource-specific validation rules and add service-level integration tests.
 
-### Priority 3: Centralize generation tracking
+### Priority 3: Complete generation tracking
 
-- Keep request creation and completion/failure updates consistent.
-- Map typed pipeline stages to stable generation error codes.
-- Record actual provider/model, latency, token usage, estimated cost, quality metadata and resource ID where available.
-- Ensure exceptions in tracking do not accidentally turn failed generation into a successful resource.
-- Review transactional ordering so a generation is not marked successful before its resource persistence succeeds.
+- Shared request completion/failure handling and typed failure mapping are implemented for all four generation services.
+- Follow up by persisting the actual provider/model reported by the accepted provider result, especially when fallback is used.
+- Preserve latency, token usage, estimated cost, quality metadata and resource ID tracking.
+- Keep completion after successful resource persistence; persistence failures must remain failed generations.
 
 ### Priority 4: Provider resilience
 
@@ -121,7 +120,7 @@ Refactor lesson, worksheet, quiz and homework generation to use `runGenerationPi
 - Worksheet generation retains answer consistency and educational quality validation.
 - Generation requests are marked complete only after the resource and content-index transaction succeeds; persistence failures are recorded as failures.
 - Pipeline tests cover typed workload failures and resource-specific preprocessing in addition to the original validation gates.
-- **Verification caveat:** these changes are committed on the feature branch, but no GitHub Actions workflow run or commit status was reported at the latest check. Do not claim CI or tests passed until confirmed.
+- **Verification caveat:** the CI workflow was updated to run for feature-branch pushes and pull requests targeting any branch. Runs #42, #43 and #44 were queued/starting at the last check. Do not claim CI or tests passed until a completed successful run is visible.
 
 ## 8. Open decisions / items to verify
 
