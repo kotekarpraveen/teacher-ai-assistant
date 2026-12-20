@@ -25,14 +25,14 @@ export default function CreateClass() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500">
-        <Link to="/classes" className="font-medium hover:text-violet-700">Classes</Link><span aria-hidden="true">/</span><span className="text-slate-800">New class</span>
+        <Link to="/classes" className="font-medium hover:text-violet-700">Classes</Link><span aria-hidden="true">/</span><span className="text-[var(--app-text)]">New class</span>
       </nav>
-      <section className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-sm">
-        <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-white via-white to-violet-50/80 px-5 py-7 sm:px-8 sm:py-8">
+      <section className="overflow-hidden rounded-[26px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-sm">
+        <div className="relative overflow-hidden border-b border-[var(--app-border)] bg-gradient-to-br from-white via-white to-violet-50/80 px-5 py-7 sm:px-8 sm:py-8">
           <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[26px] border-violet-100/60" aria-hidden="true"/>
           <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-700"><span className="h-1.5 w-1.5 rounded-full bg-violet-600"/> Classroom setup</span>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Create a new class</h1>
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-[var(--app-surface)]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-700"><span className="h-1.5 w-1.5 rounded-full bg-violet-600"/> Classroom setup</span>
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--app-text)] sm:text-3xl">Create a new class</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Set up a classroom space to organise lessons, worksheets, quizzes and homework around the same teaching context.</p>
           </div>
         </div>
