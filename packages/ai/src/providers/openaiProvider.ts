@@ -183,6 +183,7 @@ export class OpenAIProvider implements AIProvider {
           response_format: { type: "json_object" },
           temperature: 0.7,
         }),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
@@ -266,6 +267,7 @@ export class OpenAIProvider implements AIProvider {
           response_format: { type: "json_object" },
           temperature: 0.7,
         }),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
@@ -349,6 +351,7 @@ export class OpenAIProvider implements AIProvider {
           response_format: { type: "json_object" },
           temperature: 0.7,
         }),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error";
