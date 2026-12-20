@@ -146,40 +146,40 @@ export class LessonService {
     try {
       lesson = await prisma.$transaction(
         async (tx) => {
-        const created = await LessonRepository.create(
-          {
-            teacherId,
-            classId: targetClass.id,
-            generationRequestId: genRequest.id,
-            title: validContent.title || data.topic,
-            subject: data.subject,
-            topic: data.topic,
-            curriculumBoard: context.curriculumBoard,
-            difficulty: data.difficulty,
-            durationMinutes: data.durationMinutes,
-            status: "DRAFT",
-            content: validContent as unknown as Prisma.InputJsonValue,
-          },
-          tx,
-        );
-
-        await ContentSyncService.syncResource(
-          {
-            teacherId,
-            type: "LESSON",
-            resourceId: created.id,
-            title: created.title,
-            subject: created.subject,
-            topic: created.topic,
-            difficulty: created.difficulty,
-            classId: created.classId,
-            status: created.status,
-            archivedAt: created.archivedAt,
-          },
-          tx,
-        );
-
-        return created;
+          const created = await LessonRepository.create(
+            {
+              teacherId,
+              classId: targetClass.id,
+              generationRequestId: genRequest.id,
+              title: validContent.title || data.topic,
+              subject: data.subject,
+              topic: data.topic,
+              curriculumBoard: context.curriculumBoard,
+              difficulty: data.difficulty,
+              durationMinutes: data.durationMinutes,
+              status: "DRAFT",
+              content: validContent as unknown as Prisma.InputJsonValue,
+            },
+            tx,
+          );
+  
+          await ContentSyncService.syncResource(
+            {
+              teacherId,
+              type: "LESSON",
+              resourceId: created.id,
+              title: created.title,
+              subject: created.subject,
+              topic: created.topic,
+              difficulty: created.difficulty,
+              classId: created.classId,
+              status: created.status,
+              archivedAt: created.archivedAt,
+            },
+            tx,
+          );
+  
+          return created;
         },
         { maxWait: 15000, timeout: 30000 },
       );
