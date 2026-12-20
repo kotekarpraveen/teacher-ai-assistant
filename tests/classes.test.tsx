@@ -49,7 +49,7 @@ describe("Classes Frontend Components", () => {
 
     expect(screen.getByText("Grade 4 Science")).toBeDefined();
     expect(screen.getByText("Grade 5 Mathematics")).toBeDefined();
-    expect(screen.getByText("Sec A")).toBeDefined();
+    expect(screen.getByText("Section A")).toBeDefined();
     expect(screen.getByText("CBSE")).toBeDefined();
     expect(screen.getByText("ICSE")).toBeDefined();
   });
@@ -86,7 +86,7 @@ describe("Classes Frontend Components", () => {
     expect(screen.getByLabelText(/Grade/i)).toBeDefined();
     expect(screen.getByLabelText(/Section/i)).toBeDefined();
     expect(screen.getByLabelText(/Curriculum Board/i)).toBeDefined();
-    expect(screen.getByLabelText(/Academic Year/i)).toBeDefined();
+    expect(screen.getByLabelText(/^Academic year$/i)).toBeDefined();
     expect(screen.getByRole("button", { name: /Create Class/i })).toBeDefined();
     expect(screen.getByRole("button", { name: /Cancel/i })).toBeDefined();
   });
