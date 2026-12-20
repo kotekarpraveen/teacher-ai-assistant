@@ -6,7 +6,7 @@ import { LandingFooter } from "../components/landing/LandingFooter";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F1] text-slate-900 selection:bg-[#DCE9DD] selection:text-[#183629] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[var(--app-canvas)] text-[var(--app-text)] selection:bg-[#DCE9DD] selection:text-[#183629] overflow-x-hidden">
       <LandingHeader />
       <main className="flex-1 w-full max-w-full overflow-x-hidden">
         <HeroSection />
