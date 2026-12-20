@@ -47,10 +47,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`w-full px-3.5 py-2 text-sm text-slate-900 bg-white border rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none ${
+          className={`w-full px-3.5 py-2 text-sm text-[var(--app-text)] bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
-              : "border-slate-300 focus:border-violet-600 focus:ring-2 focus:ring-violet-500/20"
+              : "border-slate-300 focus:border-[#315F49] focus:ring-2 focus:ring-[#71977B]/25"
           } ${
             disabled ? "bg-slate-100 text-slate-500 cursor-not-allowed" : ""
           } ${className}`}
