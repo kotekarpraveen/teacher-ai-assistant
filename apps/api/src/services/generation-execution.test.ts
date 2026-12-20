@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const updateMock = vi.fn();
+const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
 
 vi.mock("../repositories/generation-request.repository", () => ({
   GenerationRequestRepository: {
