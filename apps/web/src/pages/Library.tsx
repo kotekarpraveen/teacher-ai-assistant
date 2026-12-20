@@ -97,9 +97,9 @@ export default function Library() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-200/80">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-[var(--app-border)]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--app-text)] tracking-tight">
             Resource Library
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -118,7 +118,7 @@ export default function Library() {
           </Link>
           <Link
             to="/create/worksheet"
-            className="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-xl text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 min-h-[38px]"
+            className="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-xl text-[#315F49] bg-[#F0F5EF] hover:bg-[#DCE9DD] border border-[#C7D5C8]/80 transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#71977B] min-h-[38px]"
           >
             <span aria-hidden="true">📝</span>
             <span className="ml-1.5">New Worksheet</span>
@@ -141,7 +141,7 @@ export default function Library() {
       </div>
 
       {/* Search and Sort Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-[var(--app-surface)] p-3.5 sm:p-4 rounded-2xl border border-[var(--app-border)]/90 shadow-xs">
         <ContentSearch
           value={search}
           onChange={(val) => updateParams({ search: val, page: "1" })}
@@ -167,7 +167,7 @@ export default function Library() {
       {isError ? (
         <div
           role="alert"
-          className="p-8 bg-white rounded-2xl border border-rose-200 text-center space-y-3 shadow-xs"
+          className="p-8 bg-[var(--app-surface)] rounded-2xl border border-rose-200 text-center space-y-3 shadow-xs"
         >
           <p className="text-sm font-bold text-rose-600">
             Failed to load resources from library.
