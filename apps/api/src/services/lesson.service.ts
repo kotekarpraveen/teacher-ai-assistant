@@ -15,6 +15,7 @@ import { GenerationRequestRepository } from "../repositories/generation-request.
 import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { CurriculumRegistry, type VerifiedCurriculumEntry } from "../registry/curriculum-registry";
+import { resolveLessonProvenance } from "./resource-provenance";
 import { hydrateVisualLesson } from "./visual-hydration.utils";
 import { mergeLessonContent } from "./lesson-merge.utils";
 import { Prisma } from "@prisma/client";
@@ -50,29 +51,16 @@ export class LessonService {
 
     const profile = await TeacherService.getProfileByUserId(teacherId);
 
-    let curriculumEntry: VerifiedCurriculumEntry | null = null;
-    if (data.curriculumTopicId) {
-      curriculumEntry = CurriculumRegistry.getEntry(data.curriculumTopicId);
-      if (!curriculumEntry) {
-        const error: ServiceError = new Error(`Invalid curriculumTopicId: '${data.curriculumTopicId}'`);
-        error.statusCode = 400;
-        throw error;
-      }
-
-      const eligibility = CurriculumRegistry.validateClassEligibility(
-        curriculumEntry,
-        { grade: targetClass.grade, curriculumBoard: targetClass.curriculumBoard },
-        profile,
-        data.subject,
-      );
-      if (!eligibility.eligible) {
-        const error: ServiceError = new Error(
-          eligibility.reason || "Class is not eligible for this curriculum topic",
-        );
-        error.statusCode = 400;
-        throw error;
-      }
-    }
+    const lessonProvenance = resolveLessonProvenance({
+      curriculumTopicId: data.curriculumTopicId,
+      targetClass: { grade: targetClass.grade, curriculumBoard: targetClass.curriculumBoard },
+      teacherProfile: profile,
+      subject: data.subject,
+      topic: data.topic,
+    });
+    const curriculumEntry: VerifiedCurriculumEntry | null = data.curriculumTopicId
+      ? CurriculumRegistry.getEntry(data.curriculumTopicId)
+      : null;
 
     const context = LessonContextBuilder.buildContext(
       data,
@@ -155,19 +143,14 @@ export class LessonService {
         throw error;
       }
 
-      // Server attaches provenance strictly from server-owned registry
-      const provenance: LessonProvenance = {
-        verificationStatus: "VERIFIED",
-        curriculumBoard: curriculumEntry.curriculumBoard,
-        textbook: curriculumEntry.textbook.title,
-        edition: curriculumEntry.textbook.edition,
-        chapter: `Chapter ${curriculumEntry.textbook.chapterNumber}: ${curriculumEntry.textbook.chapterTitle}`,
-        printedPages: curriculumEntry.textbook.printedPages,
-        sourceEvidence: curriculumEntry.verification.evidenceReference,
-        verifiedAt: new Date().toISOString(),
-      };
+      // Provenance is resolved from the shared server-owned curriculum source.
+      if (!lessonProvenance) {
+        const error: ServiceError = new Error("Verified lesson provenance could not be resolved.");
+        error.statusCode = 400;
+        throw error;
+      }
 
-      const hydratedVisual = hydrateVisualLesson(visualRes.data, provenance);
+      const hydratedVisual = hydrateVisualLesson(visualRes.data, lessonProvenance);
       contentToValidate = {
         ...contentToValidate,
         visualExplanation: hydratedVisual,
