@@ -60,7 +60,7 @@ describe("Milestone 2 — Navigation & Header Layout Modernization", () => {
         screen.getByRole("complementary", { name: /Main Navigation/i }),
       ).toBeDefined();
       expect(screen.getByText("Teacher AI")).toBeDefined();
-      expect(screen.getByText("Assistant Workspace")).toBeDefined();
+      expect(screen.getByText("Teaching workspace")).toBeDefined();
     });
 
     it("renders functional Workspace links and Quick Create generator links", () => {
