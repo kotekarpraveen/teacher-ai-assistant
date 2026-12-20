@@ -14,111 +14,32 @@ export interface QuickCreateOption {
   enabled?: boolean;
 }
 
-interface QuickCreateCardProps {
-  option: QuickCreateOption;
-}
+interface QuickCreateCardProps { option: QuickCreateOption }
 
 export const QuickCreateCard: React.FC<QuickCreateCardProps> = ({ option }) => {
-  const isEnabled = !!option.enabled;
-
-  if (isEnabled && option.href) {
-    return (
-      <Link
-        to={option.href}
-        data-testid={`quick-create-${option.id}`}
-        className={`relative flex flex-col justify-between p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md ${
-          option.accentBorderHover || "hover:border-violet-300"
-        } hover:-translate-y-0.5 group transition-all duration-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 min-h-[190px]`}
-      >
-        <div>
-          <div className="flex items-center justify-between mb-3.5">
-            <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center ${option.iconBg} ${option.iconColor} transition-transform group-hover:scale-105 duration-200 shadow-xs`}
-              aria-hidden="true"
-            >
-              {option.icon}
-            </div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70">
-              AI Ready
-            </span>
-          </div>
-
-          <h3 className="text-base font-bold text-slate-900 mb-1 group-hover:text-violet-700 transition-colors">
-            {option.title}
-          </h3>
-
-          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-            {option.description}
-          </p>
-        </div>
-
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-violet-700 font-semibold group-hover:text-violet-800">
-          <span>Create Now</span>
-          <svg
-            className="w-4 h-4 text-violet-500 group-hover:translate-x-1 transition-transform"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </div>
-      </Link>
-    );
-  }
-
-  return (
-    <div
-      data-testid={`quick-create-${option.id}`}
-      aria-disabled="true"
-      tabIndex={-1}
-      className="relative flex flex-col justify-between p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs opacity-75 cursor-not-allowed select-none group min-h-[190px]"
-    >
-      <div>
-        <div className="flex items-center justify-between mb-3.5">
-          <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center ${option.iconBg} ${option.iconColor}`}
-            aria-hidden="true"
-          >
-            {option.icon}
-          </div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
-            Coming Soon
-          </span>
-        </div>
-
-        <h3 className="text-base font-bold text-slate-700 mb-1">
-          {option.title}
-        </h3>
-
-        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-          {option.description}
-        </p>
+  const isEnabled = !!option.enabled && !!option.href;
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${option.iconBg} ${option.iconColor}`} aria-hidden="true">{option.icon}</span>
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{isEnabled ? "Ready to create" : "Coming soon"}</span>
       </div>
-
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-medium">
-        <span>AI Generator</span>
-        <svg
-          className="w-4 h-4 text-slate-300"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 5l7 7-7 7"
-          />
-        </svg>
+      <div className="mt-5">
+        <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">{option.title}</h3>
+        <p className="mt-1.5 text-xs leading-5 text-slate-500">{option.description}</p>
       </div>
-    </div>
+      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold">
+        <span className={isEnabled ? "text-violet-700" : "text-slate-400"}>{isEnabled ? "Start creating" : "Not available yet"}</span>
+        <span className={`flex h-7 w-7 items-center justify-center rounded-full ${isEnabled ? "bg-violet-50 text-violet-700" : "bg-slate-50 text-slate-300"}`} aria-hidden="true">→</span>
+      </div>
+    </>
+  );
+
+  const className = `flex min-h-[210px] flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 ${isEnabled ? "hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-lg hover:shadow-slate-900/[0.05] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100" : "opacity-65"}`;
+
+  return isEnabled ? (
+    <Link to={option.href!} data-testid={`quick-create-${option.id}`} className={className}>{content}</Link>
+  ) : (
+    <div data-testid={`quick-create-${option.id}`} aria-disabled="true" className={className}>{content}</div>
   );
 };
