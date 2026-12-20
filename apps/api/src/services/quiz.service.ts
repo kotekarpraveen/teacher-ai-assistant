@@ -16,6 +16,11 @@ import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
+import {
+  completeTrackedGeneration,
+  executeTrackedGeneration,
+  failTrackedGeneration,
+} from "./generation-execution.service";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -83,112 +88,20 @@ export class QuizService {
       inputContext: context as unknown as Prisma.InputJsonValue,
     });
 
-    let result;
-    try {
-      result = await provider.generateQuiz(context);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "AI provider failed to generate quiz";
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "PROVIDER_ERROR",
-        errorMessage: message,
-        completedAt: new Date(),
+    const { providerResult: result, content: validContent, quality: qualityRes } =
+      await executeTrackedGeneration(genRequest.id, {
+        generate: () => provider.generateQuiz(context),
+        getRawOutput: (generationResult) => generationResult.rawOutput,
+        getParsedContent: (generationResult) => generationResult.parsedContent,
+        parseJson: QuizOutputValidator.parseJson,
+        validateSchema: QuizOutputValidator.validateSchema,
+        checkSafety: QuizOutputValidator.checkSafety,
+        checkQuality: (content) =>
+          QuizOutputValidator.checkEducationalQuality(content, context),
       });
-      const error: ServiceError = new Error(
-        "AI provider failed to generate quiz",
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    let parsed: unknown;
-    try {
-      parsed =
-        result.parsedContent ||
-        QuizOutputValidator.parseJson(result.rawOutput);
-    } catch {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "MALFORMED_JSON",
-        errorMessage: "AI output could not be parsed as valid JSON",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        "Failed to parse AI output into valid JSON",
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const schemaRes = QuizOutputValidator.validateSchema(parsed);
-    if (!schemaRes.success || !schemaRes.data) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SCHEMA_VALIDATION_FAILED",
-        errorMessage: schemaRes.error || "Schema validation failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Quiz schema validation failed: ${schemaRes.error}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const validContent = schemaRes.data;
-
-    const safetyRes = QuizOutputValidator.checkSafety(validContent);
-    if (!safetyRes.isSafe) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SAFETY_VIOLATION",
-        errorMessage: safetyRes.reason || "Safety check failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Safety violation detected: ${safetyRes.reason}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const qualityRes = QuizOutputValidator.checkEducationalQuality(
-      validContent,
-      context,
-    );
-    if (!qualityRes.isAcceptable) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "QUALITY_VIOLATION",
-        errorMessage: (qualityRes.feedback || []).join(", "),
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Educational quality check failed: ${(qualityRes.feedback || []).join(", ")}`,
-      );
-      error.statusCode = 502;
-      throw error;
-    }
 
     // Critical Requirement: Server-authoritative calculation of totalMarks
     const authoritativeTotalMarks = QuizOutputValidator.calculateTotalMarks(validContent);
-
-    await GenerationRequestRepository.update(genRequest.id, {
-      status: "COMPLETED",
-      latencyMs: result.latencyMs,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      estimatedCost: result.estimatedCost,
-      outputMetadata: {
-        score: qualityRes.score,
-        questionCount: validContent.questions.length,
-        totalMarks: authoritativeTotalMarks,
-      } as Prisma.InputJsonValue,
-      completedAt: new Date(),
-    });
 
     const quiz = await prisma.$transaction(
       async (tx) => {
@@ -230,12 +143,28 @@ export class QuizService {
 
         return created;
       },
-      { maxWait: 15000, timeout: 30000 },
-    );
+        { maxWait: 15000, timeout: 30000 },
+      );
+    } catch (error: unknown) {
+      await failTrackedGeneration(genRequest.id, "RESOURCE_PERSISTENCE_FAILED", error);
+      throw error;
+    }
 
-    await GenerationRequestRepository.update(genRequest.id, {
+    await completeTrackedGeneration(genRequest.id, result, {
       resourceId: quiz.id,
+      outputMetadata: {
+        score: qualityRes.score,
+        questionCount: validContent.questions.length,
+        totalMarks: authoritativeTotalMarks,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
     });
+
 
     return quiz;
   }
