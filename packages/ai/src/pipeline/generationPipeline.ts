@@ -33,6 +33,7 @@ export interface GenerationPipelineOptions<TResult, TContent> {
   getRawOutput: (result: TResult) => string;
   getParsedContent?: (result: TResult) => TContent | undefined;
   parseJson: (rawOutput: string) => unknown;
+  transformParsedOutput?: (parsed: unknown) => unknown;
   validateSchema: (parsed: unknown) => {
     success: boolean;
     data?: TContent;
@@ -85,6 +86,18 @@ export async function runGenerationPipeline<TResult, TContent>(
       "AI output could not be parsed as valid JSON",
       details,
     );
+  }
+
+  if (options.transformParsedOutput) {
+    try {
+      parsed = options.transformParsedOutput(parsed);
+    } catch (error: unknown) {
+      throw new GenerationPipelineError(
+        "SCHEMA_VALIDATION_FAILED",
+        "AI output failed resource-specific preprocessing",
+        error instanceof Error ? error.message : "Output preprocessing failed",
+      );
+    }
   }
 
   const schema = options.validateSchema(parsed);
