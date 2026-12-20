@@ -13,7 +13,7 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base branch: `feat/unified-resource-provenance-engine` (stacked on the provenance work).
-- Latest implementation commit before this status update: `9b3bf918522e0cd1caa484936e32bf7cb58d6f4d`.
+- Latest implementation commit before this status update: `ba6196153084df33ddd34a06e2d98592102ec7f3`.
 
 ## Completed in this workstream
 
@@ -27,6 +27,11 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 | Shared API generation tracking helper | Committed | `apps/api/src/services/generation-execution.service.ts` |
 | Worksheet service pipeline integration | Committed | `apps/api/src/services/worksheet.service.ts` |
 | Quiz service pipeline integration | Committed | `apps/api/src/services/quiz.service.ts` |
+| Homework service pipeline integration | Committed | `apps/api/src/services/homework.service.ts` |
+| Lesson service pipeline integration | Committed | `apps/api/src/services/lesson.service.ts` |
+| Typed workload validation stage | Committed | `packages/ai/src/pipeline/generationPipeline.ts` |
+| Resource-specific output preprocessing | Committed | `GenerationPipelineOptions.transformParsedOutput` |
+| Pipeline regression coverage | Expanded | `tests/ai-generation-pipeline.test.ts` — workload and preprocessing cases |
 | GitHub Actions verification | Pending / no run reported at last check | Workflow run list and combined status were empty |
 
 ## Pipeline behaviour
@@ -38,7 +43,9 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 5. Run educational quality validation.
 6. Return validated content and quality result, or throw a typed `GenerationPipelineError`.
 
-Typed stages: `PROVIDER_ERROR`, `MALFORMED_JSON`, `SCHEMA_VALIDATION_FAILED`, `SAFETY_VIOLATION`, `QUALITY_CHECK_FAILED`.
+Typed stages: `PROVIDER_ERROR`, `MALFORMED_JSON`, `SCHEMA_VALIDATION_FAILED`, `SAFETY_VIOLATION`, `WORKLOAD_CHECK_FAILED`, `QUALITY_CHECK_FAILED`.
+
+Optional resource-specific preprocessing runs after parsing and before the shared schema validator. The optional workload gate runs after safety and before educational quality.
 
 Provider retry/fallback remains the provider implementation's responsibility, not the shared pipeline's.
 
@@ -60,19 +67,19 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 
 ### P1 — Service integration
 
-- [ ] Integrate the shared pipeline into lesson generation.
-- [ ] Integrate it into worksheet generation.
-- [ ] Integrate it into quiz generation.
-- [ ] Integrate it into homework generation.
+- [x] Integrate the shared pipeline into lesson generation, preserving visual-schema validation, provenance hydration and lesson quality checks.
+- [x] Integrate it into worksheet generation.
+- [x] Integrate it into quiz generation.
+- [x] Integrate it into homework generation, preserving workload validation as a typed pipeline stage.
 - [ ] Preserve lesson-specific visual schema and provenance validation.
 - [ ] Preserve resource-specific workload, answer consistency and other quality rules.
 
 ### P1 — Generation tracking
 
-- [x] Centralize request lifecycle updates for worksheet and quiz generation.
-- [x] Map typed pipeline failures to stable tracking error codes for worksheet and quiz generation.
+- [x] Centralize request lifecycle updates across lesson, worksheet, quiz and homework generation.
+- [x] Map typed pipeline failures to stable tracking error codes across all four resource types.
 - [ ] Record actual provider/model, latency, token usage, cost, quality score and resource ID.
-- [x] Ensure worksheet and quiz completion is recorded only after resource persistence succeeds.
+- [x] Ensure completion is recorded only after resource persistence succeeds across all four resource types.
 
 ### P2 — Provider resilience
 
@@ -94,10 +101,12 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 - Added `generation-execution.service.ts` to reuse the shared pipeline and consistently record typed failures, resource persistence failures and successful generation metrics.
 - Refactored worksheet generation to use the common pipeline. The generation is marked completed only after worksheet and content-index persistence succeeds.
 - Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
-- Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
+- Added a typed workload-validation stage to the shared pipeline and integrated homework generation without removing its task/time workload rule.
+- Added optional resource-specific output preprocessing to the pipeline and used it for lesson visual-schema validation and provenance hydration before the shared lesson schema, safety and quality gates.
+- Refactored lesson and homework generation to use centralized failure and completion tracking; completion now follows successful resource and content-index persistence.
 - At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
 - No local test execution was performed in this session. GitHub still needs to report a real CI run before tests can be called verified.
 
 ## Next exact action
 
-Check live PR #14, #15 and #16 status and CI. Next integrate the tracked pipeline helper into homework generation while preserving its workload check, then lesson generation while preserving visual-schema and provenance validation. Run CI and add focused tracking/resource-specific regression tests.
+Run the repository's full CI suite against the current PR #16 head and resolve any type, lint, unit, build or E2E failures. Add service-level tests for all four generation flows and tracking failure cases. Review the PR stack (#14 → #15 → #16) before merge; all three remain open drafts and must be merged in dependency order.
