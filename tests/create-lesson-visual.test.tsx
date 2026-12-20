@@ -144,7 +144,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     render(<LessonForm classes={mockClasses} initialClassId="class-ktbs-1" onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     const subjectInput = screen.getByTestId("lesson-subject-input") as HTMLInputElement;
     const topicInput = screen.getByTestId("lesson-topic-input") as HTMLInputElement;
@@ -170,7 +170,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     render(<LessonForm classes={mockClasses} initialClassId="class-ktbs-1" onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     fireEvent.click(screen.getByTestId("generate-lesson-btn"));
 
@@ -192,7 +192,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
 
     // Select preset first
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     // Switch class to Grade 2
     fireEvent.change(screen.getByTestId("lesson-class-select"), {
@@ -202,7 +202,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     // Verify notice appears
     await waitFor(() => {
       expect(screen.getByTestId("class-change-notice")).toBeDefined();
-      expect(screen.getByTestId("class-change-notice").textContent).toContain("Grade mismatch");
+      expect(screen.getByTestId("class-change-notice").textContent).toContain("This resource is for Class 1");
     });
 
     // Form fields should unlock
@@ -221,7 +221,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     render(<LessonForm classes={mockClasses} initialClassId="class-ktbs-1" onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     // Switch class to CBSE
     fireEvent.change(screen.getByTestId("lesson-class-select"), {
@@ -230,7 +230,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
 
     await waitFor(() => {
       expect(screen.getByTestId("class-change-notice")).toBeDefined();
-      expect(screen.getByTestId("class-change-notice").textContent).toContain("Board mismatch");
+      expect(screen.getByTestId("class-change-notice").textContent).toContain("belongs to Karnataka State Board");
       expect(screen.getByTestId("class-change-notice").textContent).toContain("CBSE");
     });
   });
@@ -240,7 +240,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     render(<LessonForm classes={mockClasses} initialClassId="class-ktbs-1" onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     // Switch to another eligible Grade 1 Karnataka State Board class
     fireEvent.change(screen.getByTestId("lesson-class-select"), {
@@ -269,7 +269,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     render(<LessonForm classes={mockClasses} initialClassId="class-ktbs-1" onSubmit={onSubmit} />);
 
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     // Switch back to Standard Lesson mode
     fireEvent.click(screen.getByTestId("mode-standard-btn"));
@@ -312,7 +312,7 @@ describe("Visual Lesson Creation Workflow & Preset Selection (Stage 3C Batch 1)"
     fireEvent.click(screen.getByTestId("mode-curriculum-btn"));
     expect(screen.getByTestId(`preset-card-${mockPreset.id}`)).toBeDefined();
 
-    fireEvent.click(screen.getByTestId(`preset-card-${mockPreset.id}`));
+    fireEvent.click(screen.getByRole("button", { name: /Use this topic/i }));
 
     fireEvent.click(screen.getByTestId("generate-lesson-btn"));
 
