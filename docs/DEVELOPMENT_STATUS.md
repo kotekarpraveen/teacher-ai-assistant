@@ -13,7 +13,7 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base branch: `feat/unified-resource-provenance-engine` (stacked on the provenance work).
-- Latest PR #16 head commit observed: `87e0b3b6b4628bd78c288d719fdd3cc705d84bf1`.
+- Latest PR #16 head commit observed: `462b799f273fa2412bd0346c45e981704f75e6a6`.
 
 ## Completed in this workstream
 
@@ -23,6 +23,7 @@ Build and integrate a common AI generation pipeline for lessons, worksheets, qui
 | Public package export | Committed | `packages/ai/index.ts` |
 | Pipeline regression tests | Committed | `tests/ai-generation-pipeline.test.ts` |
 | Draft PR opened | Done | PR #16 |
+| Durable project memory and status docs | Committed | `docs/PROJECT_MEMORY.md`, `docs/DEVELOPMENT_STATUS.md`, README links |
 | GitHub Actions verification | Pending / no run reported at last check | Workflow run list and combined status were empty |
 
 ## Pipeline behaviour
@@ -86,6 +87,7 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 ## Last-session notes
 
 - The pipeline foundation was committed to the feature branch and PR #16 was opened as a draft.
+- Added durable project memory and development status documentation, and linked both from the README.
 - At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
 - No local test execution was performed in this session. Do not claim tests or CI passed.
 
