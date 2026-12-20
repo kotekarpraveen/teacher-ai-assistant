@@ -120,7 +120,7 @@ Lesson, worksheet, quiz and homework generation now use `runGenerationPipeline` 
 - Worksheet generation retains answer consistency and educational quality validation.
 - Generation requests are marked complete only after the resource and content-index transaction succeeds; persistence failures are recorded as failures.
 - Pipeline tests cover typed workload failures and resource-specific preprocessing in addition to the original validation gates.
-- **Verification caveat:** the CI workflow was updated to run for feature-branch pushes and pull requests targeting any branch. Runs #42, #43 and #44 were queued/starting at the last check. Do not claim CI or tests passed until a completed successful run is visible.
+- **Verification caveat:** the CI workflow was updated to run for feature-branch pushes and pull requests targeting any branch. Runs #42–#44 were cancelled before test steps; runs #48 and #49 were in progress at dependency installation at the latest check. Do not claim CI or tests passed until a completed successful run is visible.
 
 ## 8. Open decisions / items to verify
 
