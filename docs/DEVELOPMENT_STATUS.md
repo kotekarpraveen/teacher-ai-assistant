@@ -1,0 +1,94 @@
+# Teacher AI Assistant — Development Status
+
+> Snapshot date: **2026-12-20**
+> Update this file at the end of every meaningful development session.
+> Verify live GitHub state before relying on this snapshot.
+
+## Current focus
+
+Build and integrate a common AI generation pipeline for lessons, worksheets, quizzes and homework.
+
+## Current branch and PR
+
+- Branch: `feat/common-ai-generation-pipeline`
+- Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
+- Base branch: `feat/unified-resource-provenance-engine` (stacked on the provenance work).
+- Latest PR #16 head commit observed: `87e0b3b6b4628bd78c288d719fdd3cc705d84bf1`.
+
+## Completed in this workstream
+
+| Item | State | Evidence |
+|---|---|---|
+| Shared pipeline implementation | Committed | `packages/ai/src/pipeline/generationPipeline.ts` |
+| Public package export | Committed | `packages/ai/index.ts` |
+| Pipeline regression tests | Committed | `tests/ai-generation-pipeline.test.ts` |
+| Draft PR opened | Done | PR #16 |
+| GitHub Actions verification | Pending / no run reported at last check | Workflow run list and combined status were empty |
+
+## Pipeline behaviour
+
+1. Execute the configured provider.
+2. Use provider-supplied parsed content when available; otherwise parse raw JSON.
+3. Validate output against the resource schema.
+4. Run shared safety validation.
+5. Run educational quality validation.
+6. Return validated content and quality result, or throw a typed `GenerationPipelineError`.
+
+Typed stages: `PROVIDER_ERROR`, `MALFORMED_JSON`, `SCHEMA_VALIDATION_FAILED`, `SAFETY_VIOLATION`, `QUALITY_CHECK_FAILED`.
+
+Provider retry/fallback remains the provider implementation's responsibility, not the shared pipeline's.
+
+## Dependencies / PR stack
+
+- PR #14: trustworthy source provenance for worksheets and quizzes.
+- PR #15: shared curriculum provenance resolution and shared parser/safety work.
+- PR #16: common AI generation pipeline, based on the provenance branch.
+- Verify live PR status and CI before merging or rebasing. Do not assume the PRs are merged.
+
+## Pending work
+
+### P0 — CI and review
+
+- [ ] Check current PR #14, #15 and #16 status and dependency order.
+- [ ] Obtain a real CI run for PR #16.
+- [ ] Fix lint, type-check, unit-test, build or E2E failures.
+- [ ] Review pipeline types and tests against actual workspace configuration.
+
+### P1 — Service integration
+
+- [ ] Integrate the shared pipeline into lesson generation.
+- [ ] Integrate it into worksheet generation.
+- [ ] Integrate it into quiz generation.
+- [ ] Integrate it into homework generation.
+- [ ] Preserve lesson-specific visual schema and provenance validation.
+- [ ] Preserve resource-specific workload, answer consistency and other quality rules.
+
+### P1 — Generation tracking
+
+- [ ] Centralize request lifecycle updates.
+- [ ] Map typed pipeline failures to stable tracking error codes.
+- [ ] Record actual provider/model, latency, token usage, cost, quality score and resource ID.
+- [ ] Ensure persistence and status transitions cannot report success prematurely.
+
+### P2 — Provider resilience
+
+- [ ] Inspect existing fallback code (including PR #6) before reusing or replacing it.
+- [ ] Add bounded retry for transient provider errors only.
+- [ ] Add tests for timeouts, rate limits, invalid provider responses and fallback behaviour.
+- [ ] Ensure safety/schema/quality failures do not trigger inappropriate provider retries.
+
+### P2 — Product quality
+
+- [ ] Add end-to-end integration coverage for all four resource types.
+- [ ] Improve teacher-safe error messages and generation status visibility.
+- [ ] Add operational metrics and diagnostics.
+
+## Last-session notes
+
+- The pipeline foundation was committed to the feature branch and PR #16 was opened as a draft.
+- At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
+- No local test execution was performed in this session. Do not claim tests or CI passed.
+
+## Next exact action
+
+Fetch live PR #14, #15 and #16 metadata and CI results. Once the base dependency is understood, run the full repository checks and then integrate `runGenerationPipeline` into one service at a time, starting with the simplest resource workflow and adding focused tests before moving to the next.
