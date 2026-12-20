@@ -8,28 +8,27 @@ export const AppShell: React.FC = () => {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#FDFCF9] text-slate-900 flex flex-col w-full max-w-full overflow-x-hidden">
-      {/* Desktop Fixed Sidebar */}
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FC] text-slate-900">
       <Sidebar />
 
-      {/* Mobile Drawer */}
       <MobileNav
         isOpen={isMobileNavOpen}
         onClose={() => setIsMobileNavOpen(false)}
       />
 
-      {/* Main Column Wrapper */}
-      <div className="md:pl-64 flex flex-col flex-1 min-w-0 w-full max-w-full overflow-x-hidden">
-        {/* Top Header */}
+      <div className="flex min-h-screen min-w-0 flex-col md:pl-[260px]">
         <Header
           onToggleMobileNav={() => setIsMobileNavOpen((prev) => !prev)}
           isMobileNavOpen={isMobileNavOpen}
         />
 
-        {/* Content Viewport with Responsive Padding & Zero Horizontal Overflow */}
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
+        <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 sm:py-8 xl:px-10">
           <Outlet />
         </main>
+
+        <footer className="px-4 pb-5 text-center text-[11px] text-slate-400 sm:px-6 md:text-left xl:px-10">
+          Teacher AI Assistant <span className="px-1.5 text-slate-300">·</span> Thoughtful tools for better teaching
+        </footer>
       </div>
     </div>
   );
