@@ -625,7 +625,7 @@ describe("Worksheet Generation Foundation", () => {
       });
 
     expect(res.status).toBe(422);
-    expect(res.body.error).toContain("Safety violation detected");
+    expect(res.body.error).toContain("Generated content failed the safety check");
   });
 
   it("handles educational quality violation during generation", async () => {
