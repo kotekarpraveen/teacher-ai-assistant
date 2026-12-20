@@ -14,7 +14,7 @@ const variantStyles: Record<
   string
 > = {
   primary:
-    "bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 border border-transparent shadow-sm focus:ring-slate-900",
+    "bg-[#244C3B] text-white hover:bg-[#1D3E30] active:bg-[#183629] border border-transparent shadow-sm focus:ring-[#71977B]",
   secondary:
     "bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-transparent focus:ring-slate-400",
   outline:
@@ -24,7 +24,7 @@ const variantStyles: Record<
   danger:
     "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 border border-transparent shadow-sm focus:ring-rose-500",
   ai:
-    "bg-violet-600 text-white hover:bg-violet-700 active:bg-violet-800 border border-transparent shadow-sm focus:ring-violet-500",
+    "bg-violet-600 text-white hover:bg-violet-700 active:bg-violet-800 border border-transparent shadow-sm focus:ring-[#71977B]",
 };
 
 const sizeStyles: Record<NonNullable<ButtonProps["size"]>, string> = {
