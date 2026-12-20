@@ -69,10 +69,10 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 
 ### P1 — Generation tracking
 
-- [ ] Centralize request lifecycle updates.
-- [ ] Map typed pipeline failures to stable tracking error codes.
+- [x] Centralize request lifecycle updates for worksheet and quiz generation.
+- [x] Map typed pipeline failures to stable tracking error codes for worksheet and quiz generation.
 - [ ] Record actual provider/model, latency, token usage, cost, quality score and resource ID.
-- [ ] Ensure persistence and status transitions cannot report success prematurely.
+- [x] Ensure worksheet and quiz completion is recorded only after resource persistence succeeds.
 
 ### P2 — Provider resilience
 
@@ -93,6 +93,7 @@ Provider retry/fallback remains the provider implementation's responsibility, no
 - Added durable project memory and development status documentation, and linked both from the README.
 - Added `generation-execution.service.ts` to reuse the shared pipeline and consistently record typed failures, resource persistence failures and successful generation metrics.
 - Refactored worksheet generation to use the common pipeline. The generation is marked completed only after worksheet and content-index persistence succeeds.
+- Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
 - Refactored quiz generation to use the same tracked pipeline while retaining server-authoritative total-mark calculation. Completion is recorded only after quiz and content-index persistence succeeds.
 - At the last verification, GitHub returned no workflow runs and no combined commit statuses for the PR #16 head SHA.
 - No local test execution was performed in this session. GitHub still needs to report a real CI run before tests can be called verified.
