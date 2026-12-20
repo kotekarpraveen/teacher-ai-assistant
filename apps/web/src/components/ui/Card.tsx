@@ -12,7 +12,7 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-2xl border border-slate-200/80 transition-shadow ${
+      className={`bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] transition-shadow ${
         elevated
           ? "shadow-md hover:shadow-lg"
           : "shadow-xs hover:shadow-sm"
@@ -48,7 +48,7 @@ export const CardTitle: React.FC<CardTitleProps> = ({
 }) => {
   return (
     <Component
-      className={`text-lg font-bold text-slate-900 tracking-tight ${className}`}
+      className={`text-lg font-bold text-[var(--app-text)] tracking-tight ${className}`}
       {...props}
     >
       {children}
@@ -60,7 +60,7 @@ export const CardDescription: React.FC<
   React.HTMLAttributes<HTMLParagraphElement>
 > = ({ className = "", children, ...props }) => {
   return (
-    <p className={`text-xs text-slate-500 mt-1 ${className}`} {...props}>
+    <p className={`text-xs text-[var(--app-muted)] mt-1 ${className}`} {...props}>
       {children}
     </p>
   );
