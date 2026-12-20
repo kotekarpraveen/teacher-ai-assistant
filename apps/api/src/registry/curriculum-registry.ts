@@ -114,7 +114,8 @@ export class CurriculumRegistry {
     const validInspectionDate =
       typeof evidence?.sourceInspectionDate === "string" &&
       /^\d{4}-\d{2}-\d{2}$/.test(evidence.sourceInspectionDate) &&
-      !Number.isNaN(Date.parse(evidence.sourceInspectionDate));
+      !Number.isNaN(Date.parse(evidence.sourceInspectionDate)) &&
+      new Date(evidence.sourceInspectionDate).toISOString().slice(0, 10) === evidence.sourceInspectionDate;
 
     if (
       evidence?.status !== "VERIFIED" ||
@@ -160,10 +161,14 @@ export class CurriculumRegistry {
       };
     }
 
-    if (
-      targetClass.curriculumBoard?.trim() &&
-      normalizeBoard(targetClass.curriculumBoard) !== normalizeBoard(entry.curriculumBoard)
-    ) {
+    if (!targetClass.curriculumBoard?.trim()) {
+      return {
+        eligible: false,
+        reason: "A curriculum board must be selected before using a verified curriculum topic.",
+      };
+    }
+
+    if (normalizeBoard(targetClass.curriculumBoard) !== normalizeBoard(entry.curriculumBoard)) {
       return {
         eligible: false,
         reason: `Class curriculum board '${targetClass.curriculumBoard}' is not compatible with verified topic board '${entry.curriculumBoard}'.`,
