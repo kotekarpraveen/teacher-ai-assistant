@@ -144,7 +144,7 @@ test.describe("Class Management Flow", () => {
     await page.fill('input[id="class-name"]', "Class 4 Mathematics");
     await page.fill('input[id="class-grade"]', "4");
     await page.fill('input[id="class-section"]', "A");
-    await page.fill('select[id="class-board"]', "CBSE");
+    await page.locator('select[id="class-board"]').selectOption("CBSE");
     await page.fill('input[id="class-academic-year"]', "2026-27");
     await page.click('button[type="submit"]:has-text("Create class")');
 
