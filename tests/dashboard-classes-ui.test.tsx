@@ -51,7 +51,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       );
 
       expect(
-        screen.getByRole("heading", { name: /Good to see you, Priya./i, level: 1 }),
+        screen.getByRole("heading", { name: /Good to see you, Ms\./i, level: 1 }),
       ).toBeDefined();
       expect(screen.getByText("P")).toBeDefined(); // Avatar initial
       expect(screen.getByText("Cambridge")).toBeDefined();
@@ -75,7 +75,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       );
 
       expect(
-        screen.getByRole("heading", { name: /Welcome, guest@example.com/i, level: 1 }),
+        screen.getByRole("heading", { name: /Good to see you, guest\./i, level: 1 }),
       ).toBeDefined();
       expect(screen.getByText("G")).toBeDefined();
     });
@@ -150,7 +150,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       );
 
       expect(screen.getByText("Your resource library is ready")).toBeDefined();
-      expect(screen.getByRole("button", { name: "Create Lesson" })).toBeDefined();
+      expect(screen.getByRole("button", { name: "Create a lesson" })).toBeDefined();
     });
 
     it("renders populated recent items with badges, class attribution, and links", () => {
