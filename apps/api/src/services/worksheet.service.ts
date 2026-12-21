@@ -17,9 +17,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 import {
-  completeTrackedGeneration,
   executeTrackedGeneration,
-  failTrackedGeneration,
+  persistTrackedGeneration,
 } from "./generation-execution.service";
 
 export interface ServiceError extends Error {
@@ -100,70 +99,56 @@ export class WorksheetService {
           WorksheetOutputValidator.checkEducationalQuality(content, context),
       });
 
-    let worksheet: Awaited<ReturnType<typeof WorksheetRepository.create>>;
-    try {
-      worksheet = await prisma.$transaction(
-        async (tx) => {
-          const created = await WorksheetRepository.create(
-            {
-              teacherId,
-              classId: targetClass.id,
-              generationRequestId: genRequest.id,
-              title: validContent.title,
-              subject: validContent.subject,
-              topic: validContent.topic,
-              curriculumBoard: targetClass.curriculumBoard,
-              provenance: provenance as unknown as Prisma.InputJsonValue,
-              difficulty: data.difficulty || "MEDIUM",
-              estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
-              instructions: validContent.instructions || null,
-              status: "DRAFT",
-              questions: validContent.questions,
-            },
-            tx,
-          );
-          await ContentSyncService.syncResource(
-            {
-              teacherId,
-              type: "WORKSHEET",
-              resourceId: created.id,
-              title: created.title,
-              subject: created.subject,
-              topic: created.topic,
-              difficulty: created.difficulty,
-              classId: created.classId,
-              status: created.status,
-              archivedAt: created.archivedAt,
-            },
-            tx,
-          );
+    const worksheet = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: {
+        score: qualityRes.score,
+        questionCount: validContent.questions.length,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
+        const created = await WorksheetRepository.create(
+          {
+            teacherId,
+            classId: targetClass.id,
+            generationRequestId: genRequest.id,
+            title: validContent.title,
+            subject: validContent.subject,
+            topic: validContent.topic,
+            curriculumBoard: targetClass.curriculumBoard,
+            provenance: provenance as unknown as Prisma.InputJsonValue,
+            difficulty: data.difficulty || "MEDIUM",
+            estimatedTimeMinutes: validContent.estimatedTimeMinutes || 30,
+            instructions: validContent.instructions || null,
+            status: "DRAFT",
+            questions: validContent.questions,
+          },
+          tx,
+        );
 
-          await completeTrackedGeneration(genRequest.id, result, {
+        await ContentSyncService.syncResource(
+          {
+            teacherId,
+            type: "WORKSHEET",
             resourceId: created.id,
-            outputMetadata: {
-              score: qualityRes.score,
-              questionCount: validContent.questions.length,
-            } as Prisma.InputJsonValue,
-            tx,
-            getMetrics: (generationResult) => ({
-              latencyMs: generationResult.latencyMs,
-              inputTokens: generationResult.inputTokens,
-              outputTokens: generationResult.outputTokens,
-              estimatedCost: generationResult.estimatedCost,
-            }),
-          });
-          return created;
-        },
-        { maxWait: 15000, timeout: 30000 },
-      );
-    } catch (error: unknown) {
-      await failTrackedGeneration(
-        genRequest.id,
-        "RESOURCE_PERSISTENCE_FAILED",
-        error,
-      );
-      throw error;
-    }
+            title: created.title,
+            subject: created.subject,
+            topic: created.topic,
+            difficulty: created.difficulty,
+            classId: created.classId,
+            status: created.status,
+            archivedAt: created.archivedAt,
+          },
+          tx,
+        );
+
+        return created;
+      },
+    });
 
     return worksheet;
   }
