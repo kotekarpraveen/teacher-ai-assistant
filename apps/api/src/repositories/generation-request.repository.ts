@@ -43,8 +43,12 @@ export class GenerationRequestRepository {
     });
   }
 
-  static async update(id: string, data: UpdateGenerationRequestData) {
-    return prisma.generationRequest.update({
+  static async update(
+    id: string,
+    data: UpdateGenerationRequestData,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return (tx ?? prisma).generationRequest.update({
       where: { id },
       data,
     });
