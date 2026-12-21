@@ -149,18 +149,18 @@ export class QuizService {
           await completeTrackedGeneration(genRequest.id, result, {
             resourceId: created.id,
             outputMetadata: {
-            score: qualityRes.score,
-            questionCount: validContent.questions.length,
-            totalMarks: authoritativeTotalMarks,
+              score: qualityRes.score,
+              questionCount: validContent.questions.length,
+              totalMarks: authoritativeTotalMarks,
             } as Prisma.InputJsonValue,
             tx,
             getMetrics: (generationResult) => ({
-            latencyMs: generationResult.latencyMs,
-                  inputTokens: generationResult.inputTokens,
-            outputTokens: generationResult.outputTokens,
-            estimatedCost: generationResult.estimatedCost,
+              latencyMs: generationResult.latencyMs,
+              inputTokens: generationResult.inputTokens,
+              outputTokens: generationResult.outputTokens,
+              estimatedCost: generationResult.estimatedCost,
             }),
-            });
+          });
           return created;
         },
         { maxWait: 15000, timeout: 30000 },
