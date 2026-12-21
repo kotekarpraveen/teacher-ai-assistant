@@ -81,8 +81,8 @@ test.describe("Dashboard Foundation Flow", () => {
     await expect(comingSoonBadges).toHaveCount(0);
 
     // 4. Recent Resources Empty State
-    await expect(page.getByText("Recent Resources")).toBeVisible();
-    await expect(page.getByText("No Teaching Resources Yet")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recently updated" })).toBeVisible();
+    await expect(page.getByText("Your resource library is ready")).toBeVisible();
 
     // 5. Logout flow
     await page.click('button:has-text("Logout")');

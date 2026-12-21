@@ -142,7 +142,7 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
       await expect(page.getByTestId("quick-create-homework")).toBeVisible();
 
       // Verify Recent Resources
-      await expect(page.getByRole("heading", { name: "Recent Resources" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Recently updated" })).toBeVisible();
       await expect(page.getByText("Water Cycle Stages")).toBeVisible();
 
       // Verify Zero Horizontal Overflow

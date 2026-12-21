@@ -141,12 +141,12 @@ test.describe("Class Management Flow", () => {
     await expect(page.locator("h1")).toHaveText("Create a new class");
 
     // 4. Fill Create Class Form and Submit
-    await page.fill('input[placeholder="e.g. Class 4 Mathematics"]', "Class 4 Mathematics");
-    await page.fill('input[placeholder="e.g. 4 or Grade 4"]', "4");
-    await page.fill('input[placeholder="e.g. A or Blue"]', "A");
-    await page.fill('input[placeholder="e.g. CBSE, ICSE, Cambridge"]', "CBSE");
-    await page.fill('input[placeholder="e.g. 2026-27"]', "2026-27");
-    await page.click('button[type="submit"]:has-text("Create Class")');
+    await page.fill('input[id="class-name"]', "Class 4 Mathematics");
+    await page.fill('input[id="class-grade"]', "4");
+    await page.fill('input[id="class-section"]', "A");
+    await page.fill('select[id="class-board"]', "CBSE");
+    await page.fill('input[id="class-academic-year"]', "2026-27");
+    await page.click('button[type="submit"]:has-text("Create class")');
 
     // 5. Land on Class Details Page
     await expect(page.locator("h1")).toHaveText("Class 4 Mathematics", {
