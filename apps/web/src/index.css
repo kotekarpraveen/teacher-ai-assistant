@@ -131,7 +131,9 @@ body { font-family: var(--font-sans); }
   [class~="border-emerald-100"], [class~="border-emerald-200"], [class~="border-teal-100"] { border-color: #315b42 !important; }
   [class~="border-rose-100"], [class~="border-rose-200"], [class~="border-red-100"], [class~="border-red-200"] { border-color: #65403a !important; }
   [class~="border-amber-100"], [class~="border-amber-200"], [class~="border-yellow-100"] { border-color: #65532e !important; }
-  [class~="from-white"] { --tw-gradient-from: var(--app-surface) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(27 43 33 / 0) !important; }\n  [class~="via-white"] { --tw-gradient-via: var(--app-surface) var(--tw-gradient-via-position) !important; }\n  [class~="to-white"] { --tw-gradient-to: var(--app-canvas) var(--tw-gradient-to-position) !important; }
+  [class~="from-white"] { --tw-gradient-from: var(--app-surface) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(27 43 33 / 0) !important; }
+  [class~="via-white"] { --tw-gradient-via: var(--app-surface) var(--tw-gradient-via-position) !important; }
+  [class~="to-white"] { --tw-gradient-to: var(--app-canvas) var(--tw-gradient-to-position) !important; }
   input, textarea, select { color: var(--app-text); }
   input::placeholder, textarea::placeholder { color: #9bad9e; }
   .shadow-sm, .shadow, .shadow-md { box-shadow: 0 2px 12px rgba(0,0,0,.22) !important; }
