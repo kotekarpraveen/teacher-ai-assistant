@@ -51,7 +51,7 @@ describe("Milestone 5 — Dashboard & Class Management UI Suite", () => {
       );
 
       expect(
-        screen.getByRole("heading", { name: /Good to see you, Ms\./i, level: 1 }),
+        screen.getByRole("heading", { name: /Good to see you, Priya\./i, level: 1 }),
       ).toBeDefined();
       expect(screen.getByText("P")).toBeDefined(); // Avatar initial
       expect(screen.getByText("Cambridge")).toBeDefined();
