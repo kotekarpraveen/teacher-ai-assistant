@@ -58,7 +58,7 @@ test.describe("Dashboard Foundation Flow", () => {
     await page.goto("/dashboard");
 
     // 1. AppShell and Welcome Banner
-    await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma");
+    await expect(page.locator("h1")).toContainText("Good to see you, Anita");
     await expect(page.getByText("CBSE Board")).toBeVisible();
     await expect(page.getByText("Mathematics")).toBeVisible();
     await expect(page.getByText("Science")).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("Dashboard Foundation Flow", () => {
     await expect(page.getByRole("complementary").getByText("Classes")).toBeVisible();
 
     // 3. Quick Create Cards
-    await expect(page.getByRole("heading", { name: "Quick Create" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Lesson Plan" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Worksheet" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Quiz" })).toBeVisible();
