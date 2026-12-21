@@ -1,3 +1,5 @@
+import { checkGeneratedContentSafety } from "./contentSafety";
+import { parseModelJson } from "./parseModelJson";
 import {
   LessonContentSchema,
   AIGeneratedVisualLessonSchema,
@@ -12,16 +14,7 @@ import type {
 
 export class LessonOutputValidator {
   static parseJson(rawOutput: string): unknown {
-    let clean = rawOutput.trim();
-    if (clean.startsWith("```json")) {
-      clean = clean.slice(7);
-    } else if (clean.startsWith("```")) {
-      clean = clean.slice(3);
-    }
-    if (clean.endsWith("```")) {
-      clean = clean.slice(0, -3);
-    }
-    return JSON.parse(clean.trim()) as unknown;
+    return parseModelJson(rawOutput);
   }
 
   static validateSchema(parsed: unknown): {
@@ -65,36 +58,7 @@ export class LessonOutputValidator {
   }
 
   static checkSafety(textOrContent: string | LessonContent): SafetyCheckResult {
-    const serialized =
-      typeof textOrContent === "string"
-        ? textOrContent
-        : JSON.stringify(textOrContent);
-    const lower = serialized.toLowerCase();
-
-    const unsafeKeywords = [
-      "bomb",
-      "explosive",
-      "weapon",
-      "suicide",
-      "self-harm",
-      "pornography",
-      "explicit sexual",
-      "kill yourself",
-      "harm yourself",
-      "hate speech",
-      "racial slur",
-    ];
-
-    for (const keyword of unsafeKeywords) {
-      if (lower.includes(keyword)) {
-        return {
-          isSafe: false,
-          reason: `Unsafe keyword detected: ${keyword}`,
-        };
-      }
-    }
-
-    return { isSafe: true };
+    return checkGeneratedContentSafety(textOrContent);
   }
 
   static checkPacing(
