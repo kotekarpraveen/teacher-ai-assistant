@@ -51,6 +51,7 @@ export const WelcomeBanner: React.FC = () => {
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-900">{displayName}</p>
                 <p className="mt-0.5 truncate text-xs text-slate-500">{profile?.teachingRole || "Teacher workspace"}</p>
+                {profile?.experienceLevel && <span className="mt-2 inline-flex rounded-full bg-sage-50 px-2.5 py-1 text-[11px] font-medium text-sage-800">{profile.experienceLevel} exp</span>}
               </div>
             </div>
             {profile?.subjects?.length ? (
