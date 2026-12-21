@@ -133,6 +133,9 @@ body { font-family: var(--font-sans); }
   [class~="border-emerald-100"], [class~="border-emerald-200"], [class~="border-teal-100"] { border-color: #315b42 !important; }
   [class~="border-rose-100"], [class~="border-rose-200"], [class~="border-red-100"], [class~="border-red-200"] { border-color: #65403a !important; }
   [class~="border-amber-100"], [class~="border-amber-200"], [class~="border-yellow-100"] { border-color: #65532e !important; }
+  [class~="from-violet-200/40"] { --tw-gradient-from: #294333 var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(41 67 51 / 0) !important; }
+  [class~="via-indigo-100/30"] { --tw-gradient-to: rgb(41 67 51 / 0) !important; --tw-gradient-stops: var(--tw-gradient-from), #263b2d var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
+  [class~="to-amber-100/20"] { --tw-gradient-to: #263b2d var(--tw-gradient-to-position) !important; }
   [class~="from-white"] { --tw-gradient-from: var(--app-surface) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(27 43 33 / 0) !important; }
   [class~="via-white"] { --tw-gradient-via: var(--app-surface) var(--tw-gradient-via-position) !important; }
   [class~="to-white"] { --tw-gradient-to: var(--app-canvas) var(--tw-gradient-to-position) !important; }
