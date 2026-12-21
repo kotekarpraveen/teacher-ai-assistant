@@ -107,6 +107,7 @@ body { font-family: var(--font-sans); }
     --app-focus: #a9c5ad;
   }
   html, body { background: var(--app-canvas); color: var(--app-text); }
+  [class~="bg-[#FDFCF9]"] { background-color: var(--app-canvas) !important; }
   /* Keep the existing utility-based screens legible in dark appearance. */
   .bg-white, [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/70"] { background-color: var(--app-surface) !important; }
   .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-gray-50 { background-color: #223328 !important; }
