@@ -1,19 +1,19 @@
 # Teacher AI Assistant — Development Status
 
-> Snapshot date: **2026-12-20**
+> Snapshot date: **2026-12-21**
 > Verify live GitHub state before relying on this snapshot.
 
 ## Current focus
 
-Harden the shared AI generation pipeline with bounded provider retries, request timeouts, safe fallback, and accurate provider/model tracking.
+Complete atomic generation lifecycle persistence and verify the shared AI pipeline across all four teaching-resource services.
 
 ## Branch and PR
 
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base: `feat/unified-resource-provenance-engine` (stacked PR).
-- Latest implementation commit: `e16059a7b6560afda8ae96243856d282cacc86b9`.
-- PR #16 was open and mergeable at the latest status check.
+- Latest implementation commit: `8b40bdcf9214c1f3ed2ae05f8b1ba8f09f8bfb2c`.
+- PR #16 is open, draft, and currently not mergeable because its base branch is four commits behind PR #15.
 - PR #14 and #15 remain open drafts in the dependency stack.
 - PR #6 remains open against `main`; its fallback approach was reviewed and reimplemented/hardened on this feature branch rather than merging its older diff into the stacked branch.
 
@@ -29,7 +29,9 @@ Harden the shared AI generation pipeline with bounded provider retries, request 
   - Quiz server-authoritative total-mark calculation.
   - Homework task/time workload validation as a typed stage.
 - Pipeline typed failures include provider, malformed JSON, schema, safety, workload and quality failures.
-- Resource persistence completes before the generation request is marked successful.
+- Resource persistence and the `GenerationRequest: COMPLETED` update now execute inside the same Prisma transaction for lesson, worksheet, quiz and homework generation.
+- If the completion tracking update fails, the resource transaction rolls back instead of leaving a saved resource with an incomplete generation record.
+- Unexpected pipeline exceptions are recorded as `GENERATION_EXECUTION_ERROR`; failure-tracking errors preserve both the original and tracking exceptions.
 
 ### Provider resilience
 
@@ -54,29 +56,23 @@ Harden the shared AI generation pipeline with bounded provider retries, request 
 
 ## CI verification
 
-The previous completed CI run #52 failed during unit tests after lint and typecheck passed:
-- 43 test files passed; 3 failed.
-- 412 tests passed; 3 failed.
-- Failures were two stale safety response expectations and one stale invalid curriculum-topic message expectation. Those assertions were corrected in subsequent commits.
-- No successful full CI run is claimed yet.
-
-For latest head `e87c2b6`:
-- Runs #93/#94 for the previous head were cancelled as newer commits arrived.
-- Run #99: push event for latest head `e16059a` — queued.
-- Run #100: pull_request event for latest head `e16059a` — pending.
-- Latest observed state: run #99 is queued; lint, typecheck, unit, build and E2E have not yet been re-verified on this exact head.
+- CI run #203 passed all 11 steps on an earlier generation-pipeline head, before the latest lifecycle changes.
+- CI run #209 failed at lint on commit `441f0b9` because the thrown API error did not preserve its original cause. The error now uses the native `cause` option.
+- The latest transaction and regression-test changes are on head `8b40bdc`.
+- No fresh full GitHub Actions run is currently reported for that exact head. The latest observed commit status only reports Vercel success; this is not a substitute for lint, typecheck, unit, build and E2E validation.
+- Do not claim the latest head is CI-green or merge-ready until a full CI run completes successfully.
 
 ## Pending work
 
 ### P0 — CI and PR stack
 
-- [ ] Wait for runs #99 and #100; fix any lint, typecheck, unit, build or E2E failures.
-- [ ] Confirm all checks on the exact latest PR #16 head.
-- [ ] Review PR #14 → #15 → #16 dependency order and mergeability before any merge.
+- [ ] Obtain a fresh full CI run on the exact latest PR #16 head and fix any failures.
+- [ ] Synchronize PR #16 with the four commits added to its base branch without overwriting PR #16's own CI workflow changes.
+- [ ] Recheck PR #14 → #15 → #16 dependency order and mergeability before any merge. No PR has been merged as part of this work.
 
 ### P1 — Resilience follow-through
 
-- [ ] Add API/service integration tests proving retries happen only for transient provider failures.
+- [ ] Add service-level transaction rollback tests that prove a resource is not committed when generation completion tracking fails.
 - [ ] Verify teacher-facing UI clearly labels sample fallback content before teachers use it.
 - [ ] Consider provider-specific Retry-After support and operational metrics after baseline CI is green.
 - [ ] Ensure deployed environment variables are documented: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
@@ -89,12 +85,13 @@ For latest head `e87c2b6`:
 
 ## Last-session handover
 
-- Reviewed PR #6's older fallback implementation. It fell back on any provider exception, so it was hardened rather than copied unchanged.
-- Implemented bounded transient-only retries, OpenAI request timeout, malformed completion classification, English-only sample fallback, and actual provider/model persistence.
-- Added unit coverage for provider retry/fallback behaviour and generation tracking.
-- Fixed three unit-test expectations exposed by CI run #52.
-- Latest CI runs #93/#94 are queued. Do not report tests as passing until those runs complete.
+- Fixed CI lint's `preserve-caught-error` failure by attaching the original pipeline exception as the cause.
+- Added optional Prisma transaction support to `GenerationRequestRepository.update`.
+- Moved successful generation completion updates into the same transaction as resource creation and content synchronization for lessons, worksheets, quizzes and homework.
+- Added a regression test asserting that completion metadata is written through the resource transaction.
+- Updated PR #16's description to reflect the actual integration and the outstanding CI/base synchronization blockers.
+- No PR merges, production deployments, environment changes or database migrations were performed.
 
 ## Next exact action
 
-Monitor CI runs #93 and #94. Fix any failures on the latest head, then add an API-level integration test that verifies a transient provider error retries while safety/schema/quality failures do not retry or fall back.
+Get a fresh full CI result on head `8b40bdc`. Then safely synchronize PR #16 with its updated base branch and add a transaction rollback test before requesting review.
