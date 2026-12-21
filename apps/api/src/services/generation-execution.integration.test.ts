@@ -10,9 +10,17 @@ import type { Prisma } from "@prisma/client";
 import {
   completeTrackedGeneration,
   executeTrackedGeneration,
+  persistTrackedGeneration,
 } from "./generation-execution.service";
 
-const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
+const { updateMock, transactionMock } = vi.hoisted(() => ({
+  updateMock: vi.fn(),
+  transactionMock: vi.fn(),
+}));
+
+vi.mock("../utils/prisma", () => ({
+  prisma: { $transaction: transactionMock },
+}));
 
 vi.mock("../repositories/generation-request.repository", () => ({
   GenerationRequestRepository: {
@@ -75,6 +83,7 @@ describe("generation execution resilience integration", () => {
   beforeEach(() => {
     updateMock.mockReset();
     updateMock.mockResolvedValue(undefined);
+    transactionMock.mockReset();
   });
 
   it("retries a transient provider failure before accepting validated content", async () => {
@@ -203,4 +212,48 @@ describe("generation execution resilience integration", () => {
       tx,
     );
   });
+  it("rolls back resource persistence when generation completion tracking fails", async () => {
+    const committedResourceIds: string[] = [];
+    let stagedResourceIds: string[] = [];
+
+    transactionMock.mockImplementation(async (callback) => {
+      stagedResourceIds = [];
+      const tx = {} as Prisma.TransactionClient;
+      const result = await callback(tx);
+      committedResourceIds.push(...stagedResourceIds);
+      return result;
+    });
+    updateMock.mockImplementation(async (_id, data, tx) => {
+      if (tx && data.status === "COMPLETED") {
+        throw new Error("generation completion write failed");
+      }
+      return undefined;
+    });
+
+    await expect(
+      persistTrackedGeneration("generation-rollback", result(), {
+        outputMetadata: { qualityScore: 90 },
+        getMetrics: (generated) => ({
+          latencyMs: generated.latencyMs,
+          inputTokens: generated.inputTokens,
+          outputTokens: generated.outputTokens,
+          estimatedCost: generated.estimatedCost,
+        }),
+        persistResource: async () => {
+          stagedResourceIds.push("lesson-should-rollback");
+          return { id: "lesson-should-rollback" };
+        },
+      }),
+    ).rejects.toThrow("generation completion write failed");
+
+    expect(committedResourceIds).toEqual([]);
+    expect(updateMock).toHaveBeenLastCalledWith(
+      "generation-rollback",
+      expect.objectContaining({
+        status: "FAILED",
+        errorCode: "RESOURCE_PERSISTENCE_FAILED",
+      }),
+    );
+  });
+
 });
