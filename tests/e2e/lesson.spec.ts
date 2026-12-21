@@ -188,7 +188,7 @@ test.describe("Lesson Generation Flow", () => {
   }) => {
     // 1. Dashboard Quick Create
     await page.goto("/dashboard");
-    await expect(page.locator("h1")).toHaveText("Welcome, Dr. Vikram Seth");
+    await expect(page.locator("h1")).toContainText("Good to see you, Vikram");
 
     // Verify Quick Create "Lesson Plan" is active and clickable
     const lessonCard = page.getByTestId("quick-create-lesson");

@@ -116,14 +116,14 @@ test.describe("Teacher Onboarding Flow", () => {
     await page.click('button[type="submit"]');
 
     // 5. Successfully redirected to Dashboard with profile display name
-    await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma", {
+    await expect(page.locator("h1")).toContainText("Good to see you, Anita", {
       timeout: 10000,
     });
-    await expect(page.getByText("Quick Create")).toBeVisible();
-    await expect(page.getByText("CBSE Board")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
+    await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
 
     // 6. Direct navigation to /onboarding redirects to /dashboard now that profile exists
     await page.goto("/onboarding");
-    await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma");
+    await expect(page.locator("h1")).toContainText("Good to see you, Anita");
   });
 });

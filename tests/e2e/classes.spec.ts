@@ -132,7 +132,7 @@ test.describe("Class Management Flow", () => {
     // 2. Click Classes in Sidebar Navigation
     await page.getByRole("complementary").getByRole("link", { name: "Classes" }).click();
     await expect(page).toHaveURL("/classes");
-    await expect(page.locator("h1")).toHaveText("Classes");
+    await expect(page.locator("h1")).toHaveText("Classes & curriculum");
 
     // 3. See Empty State and click Add Class
     await expect(page.getByText("No classes yet")).toBeVisible();

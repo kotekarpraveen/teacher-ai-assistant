@@ -59,7 +59,7 @@ test.describe("Dashboard Foundation Flow", () => {
 
     // 1. AppShell and Welcome Banner
     await expect(page.locator("h1")).toContainText("Good to see you, Anita");
-    await expect(page.getByText("CBSE Board")).toBeVisible();
+    await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
     await expect(page.getByText("Mathematics")).toBeVisible();
     await expect(page.getByText("Science")).toBeVisible();
 
@@ -75,7 +75,7 @@ test.describe("Dashboard Foundation Flow", () => {
     await expect(page.getByRole("heading", { name: "Worksheet" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Quiz" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Homework" })).toBeVisible();
-    const aiReadyBadges = page.getByText("AI Ready");
+    const aiReadyBadges = page.getByText("Ready to create");
     await expect(aiReadyBadges).toHaveCount(4);
     const comingSoonBadges = page.getByText("Coming Soon");
     await expect(comingSoonBadges).toHaveCount(0);

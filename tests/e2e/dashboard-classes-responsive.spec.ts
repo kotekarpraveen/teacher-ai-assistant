@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "path";
 
-const ARTIFACT_DIR = "C:/Users/kotek/.gemini/antigravity-ide/brain/23d3c290-19df-4536-95e0-110fe8e9d239";
+const ARTIFACT_DIR = "test-results/responsive";
 
 test.describe("Milestone 5 — Dashboard & Class Management Responsive Verification", () => {
   const viewports = [
@@ -132,7 +132,7 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
 
       // Verify Welcome Banner
       await expect(page.locator("h1")).toContainText("Good to see you, Anita");
-      await expect(page.getByText("CBSE Board")).toBeVisible();
+      await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
 
       // Verify Quick Create
       await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
@@ -169,7 +169,7 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
       await page.goto("/classes");
 
       // Verify Classes Header
-      await expect(page.locator("h1")).toHaveText("Classes");
+      await expect(page.locator("h1")).toHaveText("Classes & curriculum");
       await expect(page.getByRole("link", { name: "Add Class" })).toBeVisible();
 
       // Verify Class cards

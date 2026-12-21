@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "path";
 
-const ARTIFACT_DIR = "C:/Users/kotek/.gemini/antigravity-ide/brain/23d3c290-19df-4536-95e0-110fe8e9d239";
+const ARTIFACT_DIR = "test-results/responsive";
 
 test.describe("Milestone 4 — Public Landing Page Responsive Verification", () => {
   const viewports = [
@@ -137,6 +137,6 @@ test.describe("Milestone 4 — Public Landing Page Responsive Verification", () 
     await dashboardCta.click();
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.locator("h1")).toHaveText("Welcome, Mr. Ramesh Kumar");
+    await expect(page.locator("h1")).toContainText("Good to see you, Ramesh");
   });
 });
