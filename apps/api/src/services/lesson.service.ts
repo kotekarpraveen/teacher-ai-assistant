@@ -20,9 +20,8 @@ import { mergeLessonContent } from "./lesson-merge.utils";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import {
-  completeTrackedGeneration,
   executeTrackedGeneration,
-  failTrackedGeneration,
+  persistTrackedGeneration,
 } from "./generation-execution.service";
 
 export interface ServiceError extends Error {
@@ -142,71 +141,54 @@ export class LessonService {
           LessonOutputValidator.checkEducationalQuality(content, context),
       });
 
-    let lesson: Awaited<ReturnType<typeof LessonRepository.create>>;
-    try {
-      lesson = await prisma.$transaction(
-        async (tx) => {
-          const created = await LessonRepository.create(
-            {
-              teacherId,
-              classId: targetClass.id,
-              generationRequestId: genRequest.id,
-              title: validContent.title || data.topic,
-              subject: data.subject,
-              topic: data.topic,
-              curriculumBoard: context.curriculumBoard,
-              difficulty: data.difficulty,
-              durationMinutes: data.durationMinutes,
-              status: "DRAFT",
-              content: validContent as unknown as Prisma.InputJsonValue,
-            },
-            tx,
-          );
-  
-          await ContentSyncService.syncResource(
-            {
-              teacherId,
-              type: "LESSON",
-              resourceId: created.id,
-              title: created.title,
-              subject: created.subject,
-              topic: created.topic,
-              difficulty: created.difficulty,
-              classId: created.classId,
-              status: created.status,
-              archivedAt: created.archivedAt,
-            },
-            tx,
-          );
-  
+    const lesson = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: {
+        qualityScore: qualityRes.score,
+        curriculumTopicId: curriculumEntry?.id || null,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
+        const created = await LessonRepository.create(
+          {
+            teacherId,
+            classId: targetClass.id,
+            generationRequestId: genRequest.id,
+            title: validContent.title || data.topic,
+            subject: data.subject,
+            topic: data.topic,
+            curriculumBoard: context.curriculumBoard,
+            difficulty: data.difficulty,
+            durationMinutes: data.durationMinutes,
+            status: "DRAFT",
+            content: validContent as unknown as Prisma.InputJsonValue,
+          },
+          tx,
+        );
 
-          await completeTrackedGeneration(genRequest.id, result, {
+        await ContentSyncService.syncResource(
+          {
+            teacherId,
+            type: "LESSON",
             resourceId: created.id,
-            outputMetadata: {
-              qualityScore: qualityRes.score,
-              curriculumTopicId: curriculumEntry?.id || null,
-            } as Prisma.InputJsonValue,
-            tx,
-            getMetrics: (generationResult) => ({
-              latencyMs: generationResult.latencyMs,
-              inputTokens: generationResult.inputTokens,
-              outputTokens: generationResult.outputTokens,
-              estimatedCost: generationResult.estimatedCost,
-            }),
-          });
-          return created;
-        },
-        { maxWait: 15000, timeout: 30000 },
-      );
-    } catch (error: unknown) {
-      await failTrackedGeneration(
-        genRequest.id,
-        "RESOURCE_PERSISTENCE_FAILED",
-        error,
-      );
-      throw error;
-    }
+            title: created.title,
+            subject: created.subject,
+            topic: created.topic,
+            difficulty: created.difficulty,
+            classId: created.classId,
+            status: created.status,
+            archivedAt: created.archivedAt,
+          },
+          tx,
+        );
 
+        return created;
+      },
+    });
 
     return lesson;
   }
