@@ -12,7 +12,7 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base: `feat/unified-resource-provenance-engine` (stacked PR).
-- Latest implementation commit: `8b40bdcf9214c1f3ed2ae05f8b1ba8f09f8bfb2c`.
+- Latest implementation commit: `b2c0d3ecec66c2d8cda252d0f2a166e7f19a676b`.
 - PR #16 is open, draft, and currently not mergeable because its base branch is four commits behind PR #15.
 - PR #14 and #15 remain open drafts in the dependency stack.
 - PR #6 remains open against `main`; its fallback approach was reviewed and reimplemented/hardened on this feature branch rather than merging its older diff into the stacked branch.
@@ -58,7 +58,7 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
 
 - CI run #203 passed all 11 steps on an earlier generation-pipeline head, before the latest lifecycle changes.
 - CI run #209 failed at lint on commit `441f0b9` because the thrown API error did not preserve its original cause. The error now uses the native `cause` option.
-- The latest transaction and regression-test changes are on head `8b40bdc`.
+- The latest transaction and regression-test changes are on head `b2c0d3e`.
 - No fresh full GitHub Actions run is currently reported for that exact head. The latest observed commit status only reports Vercel success; this is not a substitute for lint, typecheck, unit, build and E2E validation.
 - Do not claim the latest head is CI-green or merge-ready until a full CI run completes successfully.
 
@@ -94,4 +94,4 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
 
 ## Next exact action
 
-Get a fresh full CI result on head `8b40bdc`. Then safely synchronize PR #16 with its updated base branch and add a transaction rollback test before requesting review.
+Get a fresh full CI result on head `b2c0d3e`. Then safely synchronize PR #16 with its updated base branch and add a transaction rollback test before requesting review.
