@@ -131,11 +131,11 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
       await page.goto("/dashboard");
 
       // Verify Welcome Banner
-      await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma");
+      await expect(page.locator("h1")).toContainText("Good to see you, Anita");
       await expect(page.getByText("CBSE Board")).toBeVisible();
 
       // Verify Quick Create
-      await expect(page.getByRole("heading", { name: "Quick Create" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
       await expect(page.getByTestId("quick-create-lesson")).toBeVisible();
       await expect(page.getByTestId("quick-create-worksheet")).toBeVisible();
       await expect(page.getByTestId("quick-create-quiz")).toBeVisible();
