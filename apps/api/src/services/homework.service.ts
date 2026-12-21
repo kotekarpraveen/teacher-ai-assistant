@@ -139,20 +139,20 @@ export class HomeworkService {
           );
 
           await completeTrackedGeneration(genRequest.id, result, {
-                resourceId: created.id,
-                outputMetadata: {
-                  score: qualityRes.score,
-                  taskCount: validContent.tasks.length,
-                  estimatedTimeMinutes: validContent.estimatedTimeMinutes,
-                } as Prisma.InputJsonValue,
-                tx,
-                getMetrics: (generationResult) => ({
-                  latencyMs: generationResult.latencyMs,
+            resourceId: created.id,
+            outputMetadata: {
+            score: qualityRes.score,
+            taskCount: validContent.tasks.length,
+            estimatedTimeMinutes: validContent.estimatedTimeMinutes,
+            } as Prisma.InputJsonValue,
+            tx,
+            getMetrics: (generationResult) => ({
+            latencyMs: generationResult.latencyMs,
                   inputTokens: generationResult.inputTokens,
-                  outputTokens: generationResult.outputTokens,
-                  estimatedCost: generationResult.estimatedCost,
-                }),
-              });
+            outputTokens: generationResult.outputTokens,
+            estimatedCost: generationResult.estimatedCost,
+            }),
+            });
           return created;
         },
         { maxWait: 15000, timeout: 30000 },
