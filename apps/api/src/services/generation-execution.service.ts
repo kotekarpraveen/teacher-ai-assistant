@@ -23,21 +23,33 @@ export async function executeTrackedGeneration<TResult, TContent>(
   try {
     return await runGenerationPipeline(options);
   } catch (cause: unknown) {
-    if (!(cause instanceof GenerationPipelineError)) {
-      throw cause;
+    const pipelineError =
+      cause instanceof GenerationPipelineError ? cause : undefined;
+    const errorCode = pipelineError?.stage ?? "GENERATION_EXECUTION_ERROR";
+    const errorMessage =
+      pipelineError?.details ||
+      (cause instanceof Error ? cause.message : "Unexpected generation error");
+
+    try {
+      await GenerationRequestRepository.update(generationRequestId, {
+        status: "FAILED",
+        errorCode,
+        errorMessage,
+        completedAt: new Date(),
+      });
+    } catch (trackingError: unknown) {
+      throw new AggregateError(
+        [cause, trackingError],
+        "Generation failed and its failure status could not be recorded",
+      );
     }
 
-    await GenerationRequestRepository.update(generationRequestId, {
-      status: "FAILED",
-      errorCode: cause.stage,
-      errorMessage: cause.details || cause.message,
-      completedAt: new Date(),
-    });
-
-    const error = new Error(cause.message) as Error & { statusCode?: number };
+    const error = new Error(
+      pipelineError?.message || "AI generation failed unexpectedly",
+    ) as Error & { statusCode?: number };
     error.statusCode =
-      cause.stage === "SAFETY_VIOLATION" ||
-      cause.stage === "WORKLOAD_CHECK_FAILED"
+      pipelineError?.stage === "SAFETY_VIOLATION" ||
+      pipelineError?.stage === "WORKLOAD_CHECK_FAILED"
         ? 422
         : 502;
     throw error;
