@@ -212,19 +212,27 @@ describe("generation execution resilience integration", () => {
       tx,
     );
   });
+
   it("rolls back resource persistence when generation completion tracking fails", async () => {
     const committedResourceIds: string[] = [];
-    let stagedResourceIds: string[] = [];
+    let transactionUsed:
+      | (Prisma.TransactionClient & { stagedResourceIds: string[] })
+      | undefined;
 
     transactionMock.mockImplementation(async (callback) => {
-      stagedResourceIds = [];
-      const tx = {} as Prisma.TransactionClient;
+      const tx = {
+        stagedResourceIds: [],
+      } as unknown as Prisma.TransactionClient & {
+        stagedResourceIds: string[];
+      };
+      transactionUsed = tx;
       const result = await callback(tx);
-      committedResourceIds.push(...stagedResourceIds);
+      committedResourceIds.push(...tx.stagedResourceIds);
       return result;
     });
     updateMock.mockImplementation(async (_id, data, tx) => {
       if (tx && data.status === "COMPLETED") {
+        expect(tx).toBe(transactionUsed);
         throw new Error("generation completion write failed");
       }
       return undefined;
@@ -239,8 +247,11 @@ describe("generation execution resilience integration", () => {
           outputTokens: generated.outputTokens,
           estimatedCost: generated.estimatedCost,
         }),
-        persistResource: async () => {
-          stagedResourceIds.push("lesson-should-rollback");
+        persistResource: async (tx) => {
+          expect(tx).toBe(transactionUsed);
+          (
+            tx as Prisma.TransactionClient & { stagedResourceIds: string[] }
+          ).stagedResourceIds.push("lesson-should-rollback");
           return { id: "lesson-should-rollback" };
         },
       }),
@@ -255,5 +266,4 @@ describe("generation execution resilience integration", () => {
       }),
     );
   });
-
 });
