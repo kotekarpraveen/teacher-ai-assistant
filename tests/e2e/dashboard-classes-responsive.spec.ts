@@ -132,7 +132,7 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
 
       // Verify Welcome Banner
       await expect(page.locator("h1")).toContainText("Good to see you, Anita");
-      await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
+      await expect(page.getByRole("main").getByText("CBSE", { exact: true })).toBeVisible();
 
       // Verify Quick Create
       await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
@@ -170,7 +170,7 @@ test.describe("Milestone 5 — Dashboard & Class Management Responsive Verificat
 
       // Verify Classes Header
       await expect(page.locator("h1")).toHaveText("Classes & curriculum");
-      await expect(page.getByRole("link", { name: "Add Class" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Create a class" })).toBeVisible();
 
       // Verify Class cards
       await expect(page.getByText("Grade 4 Science")).toBeVisible();

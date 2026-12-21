@@ -136,9 +136,9 @@ test.describe("Class Management Flow", () => {
 
     // 3. See Empty State and click Add Class
     await expect(page.getByText("No classes yet")).toBeVisible();
-    await page.getByRole("link", { name: "Add Class" }).first().click();
+    await page.getByRole("link", { name: "Create a class" }).first().click();
     await expect(page).toHaveURL("/classes/new");
-    await expect(page.locator("h1")).toHaveText("Create New Class");
+    await expect(page.locator("h1")).toHaveText("Create a new class");
 
     // 4. Fill Create Class Form and Submit
     await page.fill('input[placeholder="e.g. Class 4 Mathematics"]', "Class 4 Mathematics");

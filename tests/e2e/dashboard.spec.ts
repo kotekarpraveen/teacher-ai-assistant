@@ -59,7 +59,7 @@ test.describe("Dashboard Foundation Flow", () => {
 
     // 1. AppShell and Welcome Banner
     await expect(page.locator("h1")).toContainText("Good to see you, Anita");
-    await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("CBSE", { exact: true })).toBeVisible();
     await expect(page.getByText("Mathematics")).toBeVisible();
     await expect(page.getByText("Science")).toBeVisible();
 
