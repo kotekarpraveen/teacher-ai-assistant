@@ -17,9 +17,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 import {
-  completeTrackedGeneration,
   executeTrackedGeneration,
-  failTrackedGeneration,
+  persistTrackedGeneration,
 } from "./generation-execution.service";
 
 export interface ServiceError extends Error {
@@ -104,76 +103,59 @@ export class QuizService {
     const authoritativeTotalMarks =
       QuizOutputValidator.calculateTotalMarks(validContent);
 
-    let quiz: Awaited<ReturnType<typeof QuizRepository.create>>;
-    try {
-      quiz = await prisma.$transaction(
-        async (tx) => {
-          const created = await QuizRepository.create(
-            {
-              teacherId,
-              classId: targetClass.id,
-              generationRequestId: genRequest.id,
-              title: validContent.title,
-              subject: validContent.subject,
-              topic: validContent.topic,
-              curriculumBoard: targetClass.curriculumBoard,
-              provenance: provenance as unknown as Prisma.InputJsonValue,
-              difficulty: data.difficulty || "MEDIUM",
-              durationMinutes:
-                validContent.durationMinutes || data.durationMinutes || 20,
-              totalMarks: authoritativeTotalMarks,
-              instructions: validContent.instructions || null,
-              status: "DRAFT",
-              questions: validContent.questions,
-            },
-            tx,
-          );
+    const quiz = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: {
+        score: qualityRes.score,
+        questionCount: validContent.questions.length,
+        totalMarks: authoritativeTotalMarks,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
+        const created = await QuizRepository.create(
+          {
+            teacherId,
+            classId: targetClass.id,
+            generationRequestId: genRequest.id,
+            title: validContent.title,
+            subject: validContent.subject,
+            topic: validContent.topic,
+            curriculumBoard: targetClass.curriculumBoard,
+            provenance: provenance as unknown as Prisma.InputJsonValue,
+            difficulty: data.difficulty || "MEDIUM",
+            durationMinutes:
+              validContent.durationMinutes || data.durationMinutes || 20,
+            totalMarks: authoritativeTotalMarks,
+            instructions: validContent.instructions || null,
+            status: "DRAFT",
+            questions: validContent.questions,
+          },
+          tx,
+        );
 
-          await ContentSyncService.syncResource(
-            {
-              teacherId,
-              type: "QUIZ",
-              resourceId: created.id,
-              title: created.title,
-              subject: created.subject,
-              topic: created.topic,
-              difficulty: created.difficulty,
-              classId: created.classId,
-              status: created.status,
-              archivedAt: created.archivedAt,
-            },
-            tx,
-          );
-
-
-          await completeTrackedGeneration(genRequest.id, result, {
+        await ContentSyncService.syncResource(
+          {
+            teacherId,
+            type: "QUIZ",
             resourceId: created.id,
-            outputMetadata: {
-              score: qualityRes.score,
-              questionCount: validContent.questions.length,
-              totalMarks: authoritativeTotalMarks,
-            } as Prisma.InputJsonValue,
-            tx,
-            getMetrics: (generationResult) => ({
-              latencyMs: generationResult.latencyMs,
-              inputTokens: generationResult.inputTokens,
-              outputTokens: generationResult.outputTokens,
-              estimatedCost: generationResult.estimatedCost,
-            }),
-          });
-          return created;
-        },
-        { maxWait: 15000, timeout: 30000 },
-      );
-    } catch (error: unknown) {
-      await failTrackedGeneration(
-        genRequest.id,
-        "RESOURCE_PERSISTENCE_FAILED",
-        error,
-      );
-      throw error;
-    }
+            title: created.title,
+            subject: created.subject,
+            topic: created.topic,
+            difficulty: created.difficulty,
+            classId: created.classId,
+            status: created.status,
+            archivedAt: created.archivedAt,
+          },
+          tx,
+        );
 
+        return created;
+      },
+    });
 
     return quiz;
   }
