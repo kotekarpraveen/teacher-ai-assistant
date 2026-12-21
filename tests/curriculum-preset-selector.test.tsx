@@ -169,7 +169,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
       expect(screen.getByTestId(`preset-card-${mockPreset.id}`)).toBeDefined();
       expect(screen.getByText("What is Long? What is Round?")).toBeDefined();
       expect(screen.getByText("ಯಾವುದು ಉದ್ದ? ಯಾವುದು ದುಂಡು?")).toBeDefined();
-      expect(screen.getByText(/Karnataka State Board/i)).toBeDefined();
+      expect(screen.getAllByText(/Karnataka State Board/i).length).toBeGreaterThan(0);
     });
 
     it("renders empty state when class is incompatible CBSE board", () => {
@@ -190,7 +190,7 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
 
       expect(screen.getByTestId("preset-empty-state")).toBeDefined();
       expect(screen.getByText(/belongs to Karnataka State Board/i)).toBeDefined();
-      expect(screen.getByText(/CBSE/i)).toBeDefined();
+      expect(screen.getAllByText(/CBSE/i).length).toBeGreaterThan(0);
     });
 
     it("renders empty state when class is Grade 2", () => {
@@ -253,8 +253,8 @@ describe("CurriculumPresetSelector & Eligibility Rules", () => {
         />,
       );
 
-      expect(screen.getByRole("button", { name: "Clear" })).toBeDefined();
-      fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+      expect(screen.getByRole("button", { name: "Clear selected curriculum topic" })).toBeDefined();
+      fireEvent.click(screen.getByRole("button", { name: "Clear selected curriculum topic" }));
       expect(onSelectPreset).toHaveBeenCalledWith(null);
     });
   });
