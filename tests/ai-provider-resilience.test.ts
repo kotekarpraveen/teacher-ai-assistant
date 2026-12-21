@@ -186,4 +186,81 @@ describe("ResilientAIProvider", () => {
 
     await expect(provider.generateLesson(context())).rejects.toBe(primaryError);
   });
+  it("applies transient retries consistently to lesson, worksheet, quiz and homework generation", async () => {
+    const transient = () =>
+      new ProviderRequestError("temporary upstream failure", true, 503);
+    const makePrimaryCall = () =>
+      vi.fn()
+        .mockRejectedValueOnce(transient())
+        .mockResolvedValue({
+          rawOutput: JSON.stringify({ title: "Verified classroom draft" }),
+          provider: "OPENAI",
+          model: "gpt-test",
+          promptVersion: "resource/test",
+          latencyMs: 10,
+          inputTokens: 20,
+          outputTokens: 30,
+          estimatedCost: 0.001,
+        });
+
+    const lessonCall = makePrimaryCall();
+    const worksheetCall = makePrimaryCall();
+    const quizCall = makePrimaryCall();
+    const homeworkCall = makePrimaryCall();
+    const fallbackCall = vi.fn();
+    const primary = {
+      generateLesson: lessonCall,
+      generateWorksheet: worksheetCall,
+      generateQuiz: quizCall,
+      generateHomework: homeworkCall,
+    } as unknown as AIProvider;
+    const fallback = {
+      generateLesson: fallbackCall,
+      generateWorksheet: fallbackCall,
+      generateQuiz: fallbackCall,
+      generateHomework: fallbackCall,
+    } as unknown as AIProvider;
+    const provider = new ResilientAIProvider(primary, fallback, {
+      maxAttempts: 2,
+      baseDelayMs: 0,
+      sleep: vi.fn().mockResolvedValue(undefined),
+    });
+
+    const worksheetContext = {
+      classId: "class-1",
+      grade: "8",
+      subject: "Science",
+      topic: "Microorganisms",
+      difficulty: "MEDIUM",
+      questionCount: 5,
+      questionTypes: ["MULTIPLE_CHOICE"],
+      preferredLanguage: "English",
+    } as const;
+    const quizContext = {
+      ...worksheetContext,
+      durationMinutes: 20,
+    };
+    const homeworkContext = {
+      classId: "class-1",
+      grade: "8",
+      subject: "Science",
+      topic: "Microorganisms",
+      difficulty: "MEDIUM",
+      taskCount: 3,
+      estimatedTimeMinutes: 30,
+      preferredLanguage: "English",
+    } as const;
+
+    await provider.generateLesson(context());
+    await provider.generateWorksheet(worksheetContext);
+    await provider.generateQuiz(quizContext);
+    await provider.generateHomework(homeworkContext);
+
+    expect(lessonCall).toHaveBeenCalledTimes(2);
+    expect(worksheetCall).toHaveBeenCalledTimes(2);
+    expect(quizCall).toHaveBeenCalledTimes(2);
+    expect(homeworkCall).toHaveBeenCalledTimes(2);
+    expect(fallbackCall).not.toHaveBeenCalled();
+  });
+
 });
