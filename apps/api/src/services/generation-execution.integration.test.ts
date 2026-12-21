@@ -1,0 +1,132 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+  AIProvider,
+  LessonGenerationContext,
+  LessonGenerationResult,
+} from "../../../../packages/ai/src/types";
+import { ProviderRequestError } from "../../../../packages/ai/src/providers/providerError";
+import { ResilientAIProvider } from "../../../../packages/ai/src/providers/resilientProvider";
+import { executeTrackedGeneration } from "./generation-execution.service";
+
+const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
+
+vi.mock("../repositories/generation-request.repository", () => ({
+  GenerationRequestRepository: {
+    update: updateMock,
+  },
+}));
+
+const context: LessonGenerationContext = {
+  classId: "class-1",
+  grade: "8",
+  subject: "Science",
+  topic: "Microorganisms",
+  durationMinutes: 40,
+  difficulty: "MEDIUM",
+  preferredLanguage: "English",
+};
+
+function result(title = "Microorganisms"): LessonGenerationResult {
+  return {
+    rawOutput: JSON.stringify({ title }),
+    provider: "OPENAI",
+    model: "gpt-test",
+    promptVersion: "lesson/integration-test",
+    latencyMs: 12,
+    inputTokens: 20,
+    outputTokens: 30,
+    estimatedCost: 0.001,
+  };
+}
+
+function providerWithLesson(
+  generateLesson: AIProvider["generateLesson"],
+): AIProvider {
+  return {
+    generateLesson,
+    generateWorksheet: vi.fn(),
+    generateQuiz: vi.fn(),
+    generateHomework: vi.fn(),
+  } as unknown as AIProvider;
+}
+
+function pipelineOptions(provider: AIProvider) {
+  return {
+    generate: () => provider.generateLesson(context),
+    getRawOutput: (generated: LessonGenerationResult) => generated.rawOutput,
+    parseJson: (rawOutput: string) => JSON.parse(rawOutput) as unknown,
+    validateSchema: (parsed: unknown) => ({
+      success: typeof parsed === "object" && parsed !== null,
+      data: parsed as { title: string },
+    }),
+    checkSafety: (content: { title: string }) => ({
+      isSafe: content.title !== "unsafe",
+      reason: "Unsafe generated title",
+    }),
+    checkQuality: () => ({ isAcceptable: true, score: 90 }),
+  };
+}
+
+describe("generation execution resilience integration", () => {
+  beforeEach(() => {
+    updateMock.mockReset();
+    updateMock.mockResolvedValue(undefined);
+  });
+
+  it("retries a transient provider failure before accepting validated content", async () => {
+    const primaryCall = vi
+      .fn<AIProvider["generateLesson"]>()
+      .mockRejectedValueOnce(
+        new ProviderRequestError("rate limited", true, 429),
+      )
+      .mockResolvedValue(result());
+    const fallbackCall = vi.fn<AIProvider["generateLesson"]>();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 3, baseDelayMs: 0, sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    const generated = await executeTrackedGeneration(
+      "generation-transient",
+      pipelineOptions(provider),
+    );
+
+    expect(generated.content).toEqual({ title: "Microorganisms" });
+    expect(primaryCall).toHaveBeenCalledTimes(2);
+    expect(fallbackCall).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it("does not retry or fall back when generated content fails safety validation", async () => {
+    const primaryCall = vi.fn<AIProvider["generateLesson"]>().mockResolvedValue(
+      result("unsafe"),
+    );
+    const fallbackCall = vi.fn<AIProvider["generateLesson"]>();
+    const provider = new ResilientAIProvider(
+      providerWithLesson(primaryCall),
+      providerWithLesson(fallbackCall),
+      { maxAttempts: 3, baseDelayMs: 0, sleep: vi.fn().mockResolvedValue(undefined) },
+    );
+
+    await expect(
+      executeTrackedGeneration(
+        "generation-unsafe",
+        pipelineOptions(provider),
+      ),
+    ).rejects.toMatchObject({
+      message: "Generated content failed the safety check",
+      statusCode: 422,
+    });
+
+    expect(primaryCall).toHaveBeenCalledOnce();
+    expect(fallbackCall).not.toHaveBeenCalled();
+    expect(updateMock).toHaveBeenCalledWith(
+      "generation-unsafe",
+      expect.objectContaining({
+        status: "FAILED",
+        errorCode: "SAFETY_VIOLATION",
+      }),
+    );
+  });
+});
