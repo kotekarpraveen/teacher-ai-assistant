@@ -119,6 +119,8 @@ body { font-family: var(--font-sans); }
   /* Theme-aware tinted panels and badges used across dialogs, status and resource cards. */
   [class~="bg-slate-50/70"], [class~="bg-slate-50/80"], [class~="bg-slate-100/80"], [class~="bg-gray-50/70"] { background-color: #223328 !important; }
   [class~="bg-violet-50/40"], [class~="bg-violet-50/50"], [class~="bg-violet-50/60"], [class~="bg-indigo-50/70"], [class~="bg-sky-50/40"], [class~="bg-blue-50/40"] { background-color: #263b2d !important; }
+  [class~="bg-violet-50/80"], [class~="bg-violet-100/80"], [class~="bg-indigo-100/30"], [class~="bg-amber-100/20"] { background-color: #263b2d !important; }
+  [class~="text-violet-950"], [class~="text-indigo-950"], [class~="text-sky-950"], [class~="text-blue-950"] { color: #edf4ed !important; }
   [class~="bg-violet-50"], [class~="bg-violet-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"] { background-color: #263b2d !important; }
   [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-teal-50"], [class~="bg-teal-100"] { background-color: #1d392b !important; }
   [class~="bg-rose-50"], [class~="bg-rose-100"], [class~="bg-red-50"], [class~="bg-red-100"] { background-color: #3b2726 !important; }
