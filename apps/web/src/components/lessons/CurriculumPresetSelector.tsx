@@ -28,16 +28,17 @@ export function isClassEligibleForPreset(cls: ClassDTO | undefined, preset: Curr
 
 const selectClass = "mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition duration-200 hover:border-violet-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 disabled:bg-slate-50";
 
+const EMPTY_PRESETS: CurriculumPresetSummary[] = [];
+
 export const CurriculumPresetSelector: React.FC<CurriculumPresetSelectorProps> = ({ selectedClass, selectedPresetId, onSelectPreset, disabled = false, className = "" }) => {
   const { data, isLoading, isError, error, refetch } = useCurriculumPresets();
-  const presets = data?.presets || [];
+  const presets = data?.presets ?? EMPTY_PRESETS;
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [expandedId, setExpandedId] = useState<string | null>(selectedPresetId || null);
 
   const eligiblePresets = useMemo(() => presets.filter((p) => isClassEligibleForPreset(selectedClass, p).eligible), [presets, selectedClass]);
   const subjects = useMemo(() => Array.from(new Set(eligiblePresets.map((p) => p.subject))).sort(), [eligiblePresets]);
   const visiblePresets = subjectFilter === "all" ? eligiblePresets : eligiblePresets.filter((p) => p.subject === subjectFilter);
-  const selectedPreset = presets.find((p) => p.id === selectedPresetId);
 
   if (isLoading) return <div data-testid="preset-loading-skeleton" aria-busy="true" className={`animate-pulse space-y-4 rounded-2xl border border-slate-200 bg-white p-5 ${className}`}><div className="h-3 w-32 rounded bg-slate-200"/><div className="h-8 w-2/3 rounded bg-slate-100"/><div className="h-24 rounded-xl bg-slate-100"/></div>;
   if (isError) return <div data-testid="preset-error-state" role="alert" className={`rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 ${className}`}><p className="font-semibold">Curriculum library couldn't load</p><p className="mt-1 text-xs">{(error as any)?.response?.data?.error || (error instanceof Error ? error.message : null) || "Check your connection and try again."}</p><button type="button" onClick={() => refetch()} disabled={disabled} className="mt-3 min-h-9 rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-200">Retry</button></div>;
