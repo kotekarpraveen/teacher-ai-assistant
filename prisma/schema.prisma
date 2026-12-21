@@ -23,6 +23,7 @@ model User {
   homeworks          Homework[]
   contents           Content[]
   generationRequests GenerationRequest[]
+  feedback          TeacherFeedback[]
 }
 
 model TeacherProfile {
@@ -271,4 +272,17 @@ model Content {
   @@index([teacherId, archivedAt])
   @@index([teacherId, status])
   @@index([teacherId, subject])
+}
+
+model TeacherFeedback {
+  id        String   @id @default(uuid())
+  teacherId String
+  rating    Int
+  category  String
+  comment   String
+  createdAt DateTime @default(now())
+
+  teacher User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId, createdAt])
 }

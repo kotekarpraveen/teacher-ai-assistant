@@ -27,6 +27,7 @@ import { HomeworkDetails } from "./pages/HomeworkDetails";
 import { EditHomework } from "./pages/EditHomework";
 import Library from "./pages/Library";
 import Profile from "./pages/Profile";
+import Feedback from "./pages/Feedback";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ export default function App() {
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/feedback" element={<Feedback />} />
               <Route path="/library" element={<Library />} />
               <Route path="/classes" element={<Classes />} />
 

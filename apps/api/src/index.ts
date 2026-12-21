@@ -11,6 +11,7 @@ import { homeworkRouter } from "./routes/homework.routes";
 import { contentRouter } from "./routes/content.routes";
 import { curriculumRouter } from "./routes/curriculum.routes";
 import { config } from "./utils/config";
+import feedbackRoutes from "./routes/feedback.routes";
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/teacher", teacherRoutes);
+app.use("/api/v1/feedback", feedbackRoutes);
 app.use("/api/v1/classes", classRoutes);
 app.use("/api/v1/lessons", lessonRouter);
 app.use("/api/v1/worksheets", worksheetRouter);

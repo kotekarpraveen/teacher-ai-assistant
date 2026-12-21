@@ -67,6 +67,9 @@ export const Header: React.FC<HeaderProps> = ({
     if (path.startsWith("/homeworks")) {
       return { title: "Homework", subtitle: "Resource Details" };
     }
+    if (path.startsWith("/feedback")) {
+      return { title: "Teacher Feedback", subtitle: "Help us improve your teaching workspace" };
+    }
     if (path.startsWith("/profile")) {
       return { title: "Teacher Profile", subtitle: "Pedagogical Settings & Context" };
     }

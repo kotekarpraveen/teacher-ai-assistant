@@ -9,6 +9,16 @@ export interface NavItem {
 
 export const workspaceNavItems: NavItem[] = [
   {
+    name: "Feedback",
+    href: "/feedback",
+    category: "workspace",
+    icon: (props) => (
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" {...props}>
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h6m-8 8 3.2-3H17a4 4 0 004-4V7a4 4 0 00-4-4H7a4 4 0 00-4 4v6a4 4 0 002 3.7V20z" />
+      </svg>
+    ),
+  },
+  {
     name: "Dashboard",
     href: "/dashboard",
     category: "workspace",
