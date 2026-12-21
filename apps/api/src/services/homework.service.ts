@@ -16,9 +16,8 @@ import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import {
-  completeTrackedGeneration,
   executeTrackedGeneration,
-  failTrackedGeneration,
+  persistTrackedGeneration,
 } from "./generation-execution.service";
 
 export interface ServiceError extends Error {
@@ -101,71 +100,56 @@ export class HomeworkService {
           HomeworkOutputValidator.checkEducationalQuality(content, context),
       });
 
-    let homework: Awaited<ReturnType<typeof HomeworkRepository.create>>;
-    try {
-      homework = await prisma.$transaction(
-        async (tx) => {
-          const created = await HomeworkRepository.create(
-            {
-              teacherId,
-              classId: targetClass.id,
-              generationRequestId: genRequest.id,
-              title: validContent.title,
-              subject: validContent.subject,
-              topic: validContent.topic,
-              difficulty: validContent.difficulty || data.difficulty || "MEDIUM",
-              estimatedTimeMinutes:
-                validContent.estimatedTimeMinutes || data.estimatedTimeMinutes || 30,
-              instructions: validContent.instructions,
-              status: "DRAFT",
-              tasks: validContent.tasks,
-            },
-            tx,
-          );
-          await ContentSyncService.syncResource(
-            {
-              teacherId,
-              type: "HOMEWORK",
-              resourceId: created.id,
-              title: created.title,
-              subject: created.subject,
-              topic: created.topic,
-              difficulty: created.difficulty,
-              classId: created.classId,
-              status: created.status,
-              archivedAt: created.archivedAt,
-            },
-            tx,
-          );
+    const homework = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: {
+        score: qualityRes.score,
+        taskCount: validContent.tasks.length,
+        estimatedTimeMinutes: validContent.estimatedTimeMinutes,
+      } as Prisma.InputJsonValue,
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
+        const created = await HomeworkRepository.create(
+          {
+            teacherId,
+            classId: targetClass.id,
+            generationRequestId: genRequest.id,
+            title: validContent.title,
+            subject: validContent.subject,
+            topic: validContent.topic,
+            difficulty: validContent.difficulty || data.difficulty || "MEDIUM",
+            estimatedTimeMinutes:
+              validContent.estimatedTimeMinutes || data.estimatedTimeMinutes || 30,
+            instructions: validContent.instructions,
+            status: "DRAFT",
+            tasks: validContent.tasks,
+          },
+          tx,
+        );
 
-          await completeTrackedGeneration(genRequest.id, result, {
+        await ContentSyncService.syncResource(
+          {
+            teacherId,
+            type: "HOMEWORK",
             resourceId: created.id,
-            outputMetadata: {
-              score: qualityRes.score,
-              taskCount: validContent.tasks.length,
-              estimatedTimeMinutes: validContent.estimatedTimeMinutes,
-            } as Prisma.InputJsonValue,
-            tx,
-            getMetrics: (generationResult) => ({
-              latencyMs: generationResult.latencyMs,
-              inputTokens: generationResult.inputTokens,
-              outputTokens: generationResult.outputTokens,
-              estimatedCost: generationResult.estimatedCost,
-            }),
-          });
-          return created;
-        },
-        { maxWait: 15000, timeout: 30000 },
-      );
-    } catch (error: unknown) {
-      await failTrackedGeneration(
-        genRequest.id,
-        "RESOURCE_PERSISTENCE_FAILED",
-        error,
-      );
-      throw error;
-    }
+            title: created.title,
+            subject: created.subject,
+            topic: created.topic,
+            difficulty: created.difficulty,
+            classId: created.classId,
+            status: created.status,
+            archivedAt: created.archivedAt,
+          },
+          tx,
+        );
 
+        return created;
+      },
+    });
 
     return homework;
   }
