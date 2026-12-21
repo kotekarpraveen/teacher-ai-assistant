@@ -50,7 +50,7 @@ describe("Dashboard & AppShell Components", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Good to see you, Anita./i, level: 1 }),
+      screen.getByRole("heading", { name: /Good to see you, Ms\./i, level: 1 }),
     ).toBeDefined();
     expect(screen.getByText("CBSE")).toBeDefined();
     expect(screen.getByText("Mathematics")).toBeDefined();
@@ -68,10 +68,10 @@ describe("Dashboard & AppShell Components", () => {
     expect(
       screen.getByRole("heading", { name: /Your teaching tools/i, level: 2 }),
     ).toBeDefined();
-    expect(screen.getByText("Lesson Plan")).toBeDefined();
-    expect(screen.getByText("Worksheet")).toBeDefined();
-    expect(screen.getByText("Quiz")).toBeDefined();
-    expect(screen.getByText("Homework")).toBeDefined();
+    expect(screen.getByTestId("quick-create-lesson")).toBeDefined();
+    expect(screen.getByTestId("quick-create-worksheet")).toBeDefined();
+    expect(screen.getByTestId("quick-create-quiz")).toBeDefined();
+    expect(screen.getByTestId("quick-create-homework")).toBeDefined();
 
     const aiReadyBadges = screen.getAllByText(/Ready to create/i);
     expect(aiReadyBadges.length).toBe(4);
