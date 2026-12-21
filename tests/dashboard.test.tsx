@@ -50,7 +50,7 @@ describe("Dashboard & AppShell Components", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Good to see you, Ms\./i, level: 1 }),
+      screen.getByRole("heading", { name: /Good to see you, Anita\./i, level: 1 }),
     ).toBeDefined();
     expect(screen.getByText("CBSE")).toBeDefined();
     expect(screen.getByText("Mathematics")).toBeDefined();
