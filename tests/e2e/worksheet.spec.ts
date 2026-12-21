@@ -220,7 +220,7 @@ test.describe("Worksheet Generation Flow", () => {
   }) => {
     // 1. Visit Dashboard
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: "Quick Create" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible();
 
     // 2. Click Quick Create Worksheet
     const wsCard = page.getByTestId("quick-create-worksheet");
@@ -279,7 +279,7 @@ test.describe("Worksheet Generation Flow", () => {
     await page.click('[data-testid="confirm-archive-btn"]');
 
     // Navigates back to dashboard after archiving
-    await expect(page.getByRole("heading", { name: "Quick Create" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Your teaching tools" })).toBeVisible({
       timeout: 10000,
     });
   });
