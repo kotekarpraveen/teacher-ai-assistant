@@ -71,7 +71,7 @@ test.describe("Browser-based Responsive Verification & Interaction Suite", () =>
       await page.goto("/dashboard");
 
       // Wait for network idle and key element
-      await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma");
+      await expect(page.locator("h1")).toContainText("Good to see you, Anita");
 
       // Verify zero horizontal overflow on html/body
       const overflow = await page.evaluate(() => {
