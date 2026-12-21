@@ -63,6 +63,7 @@ export async function completeTrackedGeneration<TResult>(
   metadata: {
     resourceId: string;
     outputMetadata: Prisma.InputJsonValue;
+    tx?: Prisma.TransactionClient;
     getMetrics: (result: TResult) => {
       latencyMs?: number;
       inputTokens?: number;
@@ -93,7 +94,7 @@ export async function completeTrackedGeneration<TResult>(
     outputMetadata: metadata.outputMetadata,
     ...metrics,
     completedAt: new Date(),
-  });
+  }, metadata.tx);
 }
 
 export async function failTrackedGeneration(
