@@ -6,7 +6,9 @@ import { Badge } from "../common/Badge";
 export const WelcomeBanner: React.FC = () => {
   const { user, profile } = useAuthStore();
   const displayName = profile?.displayName || user?.email?.split("@")[0] || "Teacher";
-  const firstName = displayName.trim().split(/\s+/)[0] || "Teacher";
+  const nameParts = displayName.trim().split(/\s+/).filter(Boolean);
+  const honorifics = new Set(["mr.", "mr", "mrs.", "mrs", "ms.", "ms", "miss", "dr.", "dr", "prof.", "prof"]);
+  const firstName = (honorifics.has((nameParts[0] || "").toLowerCase()) ? nameParts[1] : nameParts[0]) || "Teacher";
   const initial = firstName.charAt(0).toUpperCase() || "T";
 
   return (
