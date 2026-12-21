@@ -6,8 +6,11 @@ import type {
 } from "../../../../packages/ai/src/types";
 import { ProviderRequestError } from "../../../../packages/ai/src/providers/providerError";
 import { ResilientAIProvider } from "../../../../packages/ai/src/providers/resilientProvider";
-import { completeTrackedGeneration, executeTrackedGeneration } from "./generation-execution.service";
 import type { Prisma } from "@prisma/client";
+import {
+  completeTrackedGeneration,
+  executeTrackedGeneration,
+} from "./generation-execution.service";
 
 const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
 
@@ -175,6 +178,7 @@ describe("generation execution resilience integration", () => {
       message: "Generation failed and its failure status could not be recorded",
     });
   });
+
   it("updates completion metadata using the resource transaction", async () => {
     const tx = {} as Prisma.TransactionClient;
 
@@ -199,5 +203,4 @@ describe("generation execution resilience integration", () => {
       tx,
     );
   });
-
 });
