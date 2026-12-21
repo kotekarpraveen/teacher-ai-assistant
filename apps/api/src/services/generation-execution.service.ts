@@ -46,6 +46,7 @@ export async function executeTrackedGeneration<TResult, TContent>(
 
     const error = new Error(
       pipelineError?.message || "AI generation failed unexpectedly",
+      { cause },
     ) as Error & { statusCode?: number };
     error.statusCode =
       pipelineError?.stage === "SAFETY_VIOLATION" ||
