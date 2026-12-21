@@ -42,6 +42,7 @@ export async function executeTrackedGeneration<TResult, TContent>(
       throw new AggregateError(
         [cause, trackingError],
         "Generation failed and its failure status could not be recorded",
+        { cause },
       );
     }
 
@@ -158,6 +159,7 @@ export async function persistTrackedGeneration<
       throw new AggregateError(
         [error, trackingError],
         "Resource persistence failed and its generation failure status could not be recorded",
+        { cause: error },
       );
     }
     throw error;
