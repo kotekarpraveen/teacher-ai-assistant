@@ -46,6 +46,34 @@ describe("resource provenance", () => {
     })).toThrow();
   });
 
+  it("rejects class-grade and teacher-subject mismatches before marking a source verified", () => {
+    expect(() => resolveResourceProvenance({
+      curriculumTopicId: "JOYFUL_MATH_C1_CH2_V1",
+      targetClass: { grade: "2", curriculumBoard: "Karnataka State Board" },
+      teacherProfile: { subjects: ["Mathematics"] },
+      subject: "Mathematics",
+      topic: "What is Long? What is Round?",
+    })).toThrow();
+
+    expect(() => resolveResourceProvenance({
+      curriculumTopicId: "JOYFUL_MATH_C1_CH2_V1",
+      targetClass: { grade: "1", curriculumBoard: "Karnataka State Board" },
+      teacherProfile: { subjects: ["Science"] },
+      subject: "Mathematics",
+      topic: "What is Long? What is Round?",
+    })).toThrow();
+  });
+
+  it("requires a selected curriculum board for verified provenance", () => {
+    expect(() => resolveResourceProvenance({
+      curriculumTopicId: "JOYFUL_MATH_C1_CH2_V1",
+      targetClass: { grade: "1", curriculumBoard: null },
+      teacherProfile: { subjects: ["Mathematics"] },
+      subject: "Mathematics",
+      topic: "What is Long? What is Round?",
+    })).toThrow("A curriculum board must be selected");
+  });
+
   it("rejects unknown registry IDs instead of trusting client metadata", () => {
     expect(() => resolveResourceProvenance({
       curriculumTopicId: "CLIENT_SUPPLIED_VERIFIED_ID",
