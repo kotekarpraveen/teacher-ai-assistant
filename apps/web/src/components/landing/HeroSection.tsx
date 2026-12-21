@@ -136,9 +136,10 @@ export const HeroSection = () => {
                   Dual-Mode Quiz
                 </span>
                 {/* Interactive Mode Toggle */}
-                <div className="flex items-center bg-slate-100 p-0.5 rounded-md border border-slate-200 text-[10px]">
+                <div role="group" aria-label="Quiz preview mode" className="flex items-center bg-slate-100 p-0.5 rounded-md border border-slate-200 text-[10px]">
                   <button
                     type="button"
+                    aria-pressed={activeQuizMode === "student"}
                     onClick={() => setActiveQuizMode("student")}
                     className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
                       activeQuizMode === "student"
@@ -150,6 +151,7 @@ export const HeroSection = () => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={activeQuizMode === "teacher"}
                     onClick={() => setActiveQuizMode("teacher")}
                     className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
                       activeQuizMode === "teacher"
