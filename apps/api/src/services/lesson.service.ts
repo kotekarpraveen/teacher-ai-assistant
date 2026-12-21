@@ -179,6 +179,21 @@ export class LessonService {
             tx,
           );
   
+
+          await completeTrackedGeneration(genRequest.id, result, {
+                resourceId: created.id,
+                outputMetadata: {
+                  qualityScore: qualityRes.score,
+                  curriculumTopicId: curriculumEntry?.id || null,
+                } as Prisma.InputJsonValue,
+                tx,
+                getMetrics: (generationResult) => ({
+                  latencyMs: generationResult.latencyMs,
+                  inputTokens: generationResult.inputTokens,
+                  outputTokens: generationResult.outputTokens,
+                  estimatedCost: generationResult.estimatedCost,
+                }),
+              });
           return created;
         },
         { maxWait: 15000, timeout: 30000 },
@@ -192,19 +207,6 @@ export class LessonService {
       throw error;
     }
 
-    await completeTrackedGeneration(genRequest.id, result, {
-      resourceId: lesson.id,
-      outputMetadata: {
-        qualityScore: qualityRes.score,
-        curriculumTopicId: curriculumEntry?.id || null,
-      } as Prisma.InputJsonValue,
-      getMetrics: (generationResult) => ({
-        latencyMs: generationResult.latencyMs,
-        inputTokens: generationResult.inputTokens,
-        outputTokens: generationResult.outputTokens,
-        estimatedCost: generationResult.estimatedCost,
-      }),
-    });
 
     return lesson;
   }
