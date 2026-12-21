@@ -50,6 +50,7 @@ describe("completeTrackedGeneration", () => {
         outputTokens: 240,
         estimatedCost: 0,
       }),
+      undefined,
     );
   });
 });
