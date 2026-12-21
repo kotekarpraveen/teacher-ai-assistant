@@ -129,4 +129,49 @@ describe("generation execution resilience integration", () => {
       }),
     );
   });
+
+  it("records unexpected validation errors instead of leaving the request pending", async () => {
+    const provider = providerWithLesson(
+      vi.fn<AIProvider["generateLesson"]>().mockResolvedValue(result()),
+    );
+    const options = {
+      ...pipelineOptions(provider),
+      checkQuality: () => {
+        throw new Error("quality evaluator unavailable");
+      },
+    };
+
+    await expect(
+      executeTrackedGeneration("generation-unexpected", options),
+    ).rejects.toMatchObject({
+      message: "AI generation failed unexpectedly",
+      statusCode: 502,
+    });
+
+    expect(updateMock).toHaveBeenCalledWith(
+      "generation-unexpected",
+      expect.objectContaining({
+        status: "FAILED",
+        errorCode: "GENERATION_EXECUTION_ERROR",
+        errorMessage: "quality evaluator unavailable",
+      }),
+    );
+  });
+
+  it("preserves both errors when failure tracking itself cannot be persisted", async () => {
+    updateMock.mockRejectedValueOnce(new Error("database unavailable"));
+    const provider = providerWithLesson(
+      vi.fn<AIProvider["generateLesson"]>().mockResolvedValue(result("unsafe")),
+    );
+
+    await expect(
+      executeTrackedGeneration(
+        "generation-tracking-failed",
+        pipelineOptions(provider),
+      ),
+    ).rejects.toMatchObject({
+      name: "AggregateError",
+      message: "Generation failed and its failure status could not be recorded",
+    });
+  });
 });
