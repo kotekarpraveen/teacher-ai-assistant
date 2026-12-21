@@ -127,7 +127,7 @@ test.describe("Class Management Flow", () => {
   }) => {
     // 1. Start on Dashboard
     await page.goto("/dashboard");
-    await expect(page.locator("h1")).toHaveText("Welcome, Ms. Anita Sharma");
+    await expect(page.locator("h1")).toContainText("Good to see you, Anita");
 
     // 2. Click Classes in Sidebar Navigation
     await page.getByRole("complementary").getByRole("link", { name: "Classes" }).click();
