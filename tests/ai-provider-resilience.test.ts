@@ -3,6 +3,9 @@ import type {
   AIProvider,
   LessonGenerationContext,
   LessonGenerationResult,
+  WorksheetGenerationContext,
+  QuizGenerationContext,
+  HomeworkGenerationContext,
 } from "../packages/ai/src/types";
 import { ProviderRequestError } from "../packages/ai/src/providers/providerError";
 import { ResilientAIProvider } from "../packages/ai/src/providers/resilientProvider";
@@ -226,7 +229,7 @@ describe("ResilientAIProvider", () => {
       sleep: vi.fn().mockResolvedValue(undefined),
     });
 
-    const worksheetContext = {
+    const worksheetContext: WorksheetGenerationContext = {
       classId: "class-1",
       grade: "8",
       subject: "Science",
@@ -235,12 +238,12 @@ describe("ResilientAIProvider", () => {
       questionCount: 5,
       questionTypes: ["MULTIPLE_CHOICE"],
       preferredLanguage: "English",
-    } as const;
-    const quizContext = {
+    };
+    const quizContext: QuizGenerationContext = {
       ...worksheetContext,
       durationMinutes: 20,
     };
-    const homeworkContext = {
+    const homeworkContext: HomeworkGenerationContext = {
       classId: "class-1",
       grade: "8",
       subject: "Science",
@@ -249,7 +252,7 @@ describe("ResilientAIProvider", () => {
       taskCount: 3,
       estimatedTimeMinutes: 30,
       preferredLanguage: "English",
-    } as const;
+    };
 
     await provider.generateLesson(context());
     await provider.generateWorksheet(worksheetContext);
