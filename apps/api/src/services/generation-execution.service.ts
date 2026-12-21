@@ -5,6 +5,7 @@ import {
 } from "@teacher-ai/ai";
 import type { Prisma } from "@prisma/client";
 import { GenerationRequestRepository } from "../repositories/generation-request.repository";
+import { prisma } from "../utils/prisma";
 
 export interface TrackedGenerationResult<TResult, TContent> {
   providerResult: TResult;
@@ -112,3 +113,54 @@ export async function failTrackedGeneration(
     completedAt: new Date(),
   });
 }
+
+export async function persistTrackedGeneration<
+  TResult,
+  TResource extends { id: string },
+>(
+  generationRequestId: string,
+  providerResult: TResult,
+  metadata: {
+    outputMetadata: Prisma.InputJsonValue;
+    getMetrics: (result: TResult) => {
+      latencyMs?: number;
+      inputTokens?: number;
+      outputTokens?: number;
+      estimatedCost?: number;
+    };
+    persistResource: (
+      tx: Prisma.TransactionClient,
+    ) => Promise<TResource>;
+  },
+): Promise<TResource> {
+  try {
+    return await prisma.$transaction(
+      async (tx) => {
+        const resource = await metadata.persistResource(tx);
+        await completeTrackedGeneration(generationRequestId, providerResult, {
+          resourceId: resource.id,
+          outputMetadata: metadata.outputMetadata,
+          getMetrics: metadata.getMetrics,
+          tx,
+        });
+        return resource;
+      },
+      { maxWait: 15000, timeout: 30000 },
+    );
+  } catch (error: unknown) {
+    try {
+      await failTrackedGeneration(
+        generationRequestId,
+        "RESOURCE_PERSISTENCE_FAILED",
+        error,
+      );
+    } catch (trackingError: unknown) {
+      throw new AggregateError(
+        [error, trackingError],
+        "Resource persistence failed and its generation failure status could not be recorded",
+      );
+    }
+    throw error;
+  }
+}
+
