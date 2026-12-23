@@ -20,6 +20,7 @@ import { mergeLessonContent } from "./lesson-merge.utils";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import {
+  buildGenerationOutputMetadata,
   executeTrackedGeneration,
   persistTrackedGeneration,
 } from "./generation-execution.service";
@@ -142,10 +143,12 @@ export class LessonService {
       });
 
     const lesson = await persistTrackedGeneration(genRequest.id, result, {
-      outputMetadata: {
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "LESSON",
+        promptVersion,
         qualityScore: qualityRes.score,
-        curriculumTopicId: curriculumEntry?.id || null,
-      } as Prisma.InputJsonValue,
+        details: { curriculumTopicId: curriculumEntry?.id ?? null },
+      }),
       getMetrics: (generationResult) => ({
         latencyMs: generationResult.latencyMs,
         inputTokens: generationResult.inputTokens,
@@ -365,10 +368,12 @@ export class LessonService {
     });
 
     return persistTrackedGeneration(genRequest.id, result, {
-      outputMetadata: {
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "LESSON",
+        promptVersion,
         qualityScore: qualityRes.score,
-        regenerated: true,
-      } as Prisma.InputJsonValue,
+        generationMode: "REGENERATE",
+      }),
       getMetrics: (generationResult) => ({
         latencyMs: generationResult.latencyMs,
         inputTokens: generationResult.inputTokens,
