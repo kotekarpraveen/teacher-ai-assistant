@@ -9,6 +9,7 @@ import {
   ResourceMetadata,
   WorksheetExportModal,
   ResourceProvenancePanel,
+  GenerationSummaryPanel,
 } from "../components/resources";
 
 export const WorksheetDetails: React.FC = () => {
@@ -146,6 +147,8 @@ export const WorksheetDetails: React.FC = () => {
           />
         }
       />
+
+      <GenerationSummaryPanel summary={worksheet.generationSummary} />
 
       <ResourceProvenancePanel provenance={worksheet.provenance} />
 
