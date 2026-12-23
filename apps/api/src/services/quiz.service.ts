@@ -17,6 +17,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 import {
+  buildGenerationOutputMetadata,
   executeTrackedGeneration,
   persistTrackedGeneration,
 } from "./generation-execution.service";
@@ -104,11 +105,15 @@ export class QuizService {
       QuizOutputValidator.calculateTotalMarks(validContent);
 
     const quiz = await persistTrackedGeneration(genRequest.id, result, {
-      outputMetadata: {
-        score: qualityRes.score,
-        questionCount: validContent.questions.length,
-        totalMarks: authoritativeTotalMarks,
-      } as Prisma.InputJsonValue,
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "QUIZ",
+        promptVersion,
+        qualityScore: qualityRes.score,
+        details: {
+          questionCount: validContent.questions.length,
+          totalMarks: authoritativeTotalMarks,
+        },
+      }),
       getMetrics: (generationResult) => ({
         latencyMs: generationResult.latencyMs,
         inputTokens: generationResult.inputTokens,
