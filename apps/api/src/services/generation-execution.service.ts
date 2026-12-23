@@ -77,7 +77,7 @@ export async function executeTrackedGeneration<TResult, TContent>(
       (cause instanceof Error ? cause.message : "Unexpected generation error");
 
     try {
-      await GenerationRequestRepository.update(generationRequestId, {
+      await GenerationRequestRepository.transitionPending(generationRequestId, {
         status: "FAILED",
         errorCode,
         errorMessage,
@@ -202,15 +202,25 @@ export async function completeTrackedGeneration<TResult>(
     throw new Error("Accepted generation result must include its actual provider and model");
   }
 
-  await GenerationRequestRepository.update(generationRequestId, {
-    status: "COMPLETED",
-    resourceId: metadata.resourceId,
-    provider,
-    model,
-    outputMetadata: metadata.outputMetadata,
-    ...metrics,
-    completedAt: new Date(),
-  }, metadata.tx);
+  const transition = await GenerationRequestRepository.transitionPending(
+    generationRequestId,
+    {
+      status: "COMPLETED",
+      resourceId: metadata.resourceId,
+      provider,
+      model,
+      outputMetadata: metadata.outputMetadata,
+      ...metrics,
+      completedAt: new Date(),
+    },
+    metadata.tx,
+  );
+
+  if (transition.count !== 1) {
+    throw new Error(
+      "Generation request is no longer pending; completion was rejected",
+    );
+  }
 }
 
 export async function failTrackedGeneration(
@@ -221,7 +231,7 @@ export async function failTrackedGeneration(
   const message =
     error instanceof Error ? error.message : "Resource persistence failed";
 
-  await GenerationRequestRepository.update(generationRequestId, {
+  await GenerationRequestRepository.transitionPending(generationRequestId, {
     status: "FAILED",
     errorCode,
     errorMessage: message,
