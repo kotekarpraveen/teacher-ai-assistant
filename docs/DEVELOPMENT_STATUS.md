@@ -1,20 +1,21 @@
 # Teacher AI Assistant — Development Status
 
-> Snapshot date: **2026-12-21**
+> Snapshot date: **2026-12-23**
 > Verify live GitHub state before relying on this snapshot.
 
 ## Current focus
 
-Complete atomic generation lifecycle persistence and verify the shared AI pipeline across all four teaching-resource services.
+Complete the shared AI generation lifecycle safely, then audit regeneration paths and strengthen database-backed rollback coverage before pilot use.
 
 ## Branch and PR
 
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
-- Base: `feat/unified-resource-provenance-engine` (stacked PR).
-- Latest implementation commit: `b2c0d3ecec66c2d8cda252d0f2a166e7f19a676b`.
-- PR #16 is open, draft, and currently not mergeable because its base branch is four commits behind PR #15.
-- PR #14 and #15 remain open drafts in the dependency stack.
+- Base: `feat/unified-resource-provenance-engine` (stacked PR #15).
+- Latest synchronized head: `ed09b1b81361e97b760669c93b6c26e1b3e8fc1e`.
+- PR #16 is open, draft, unmerged, and GitHub reports it as mergeable.
+- PR #16 includes the latest PR #15 base changes; compare status is ahead 101, behind 0.
+- PR #14 and #15 remain dependencies in the draft PR stack. Review and merge in dependency order only after explicit approval.
 - PR #6 remains open against `main`; its fallback approach was reviewed and reimplemented/hardened on this feature branch rather than merging its older diff into the stacked branch.
 
 ## Implemented and committed
@@ -29,9 +30,12 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
   - Quiz server-authoritative total-mark calculation.
   - Homework task/time workload validation as a typed stage.
 - Pipeline typed failures include provider, malformed JSON, schema, safety, workload and quality failures.
-- Resource persistence and the `GenerationRequest: COMPLETED` update now execute inside the same Prisma transaction for lesson, worksheet, quiz and homework generation.
-- If the completion tracking update fails, the resource transaction rolls back instead of leaving a saved resource with an incomplete generation record.
-- Unexpected pipeline exceptions are recorded as `GENERATION_EXECUTION_ERROR`; failure-tracking errors preserve both the original and tracking exceptions.
+- Added `persistTrackedGeneration` to centralize resource persistence and generation completion.
+- Resource creation, content synchronization and the `GenerationRequest: COMPLETED` metadata update execute inside the same Prisma interactive transaction for lesson, worksheet, quiz and homework generation.
+- If persistence or completion tracking fails, the transaction rolls back; failure status is then recorded outside the rolled-back transaction.
+- If failure tracking also fails, both the original and tracking errors are preserved in an `AggregateError`, with the tracking error as its cause.
+- A regression test exercises transaction orchestration with a fake transaction runner. This verifies the helper's rollback contract but is **not** a live PostgreSQL rollback integration test.
+- Regeneration paths have not yet been fully audited for equivalent atomicity; see pending work.
 
 ### Provider resilience
 
@@ -44,35 +48,36 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
 - Sample fallback is limited to English requests. Kannada requests never silently receive English content.
 - Fallback results are explicitly labelled `provider: MOCK_FALLBACK`, `model: mock-pedagogy-v1`.
 - Schema, safety, workload and educational-quality validation remain outside the provider retry layer; validation failures are not retried or hidden by fallback.
-- Actual accepted provider and model are now persisted on successful generation requests, including fallback identity.
+- Actual accepted provider and model are persisted on successful generation requests, including fallback identity.
 
 ### Tests added or corrected
 
 - Provider retry, exponential backoff, fallback, no-fallback for Kannada, non-retryable error and fallback-failure tests.
 - OpenAI HTTP status, malformed JSON and empty completion classification tests.
 - Generation tracking test for actual provider/model and usage metrics.
+- Regression coverage for unexpected pipeline exceptions, failure-tracking errors, transaction propagation, and rollback orchestration when completion tracking fails.
+- Added provenance tests for curriculum board selection and class-grade/teacher-subject mismatch.
 - Existing safety API expectations updated to the shared pipeline's 422 response/message.
 - Invalid curriculum-topic test expectation aligned with the current 400 response message.
 
 ## CI verification
 
-- CI run #203 passed all 11 steps on an earlier generation-pipeline head, before the latest lifecycle changes.
-- CI run #209 failed at lint on commit `441f0b9` because the thrown API error did not preserve its original cause. The error now uses the native `cause` option.
-- The latest transaction and regression-test changes are on head `b2c0d3e`.
-- No fresh full GitHub Actions run is currently reported for that exact head. The latest observed commit status only reports Vercel success; this is not a substitute for lint, typecheck, unit, build and E2E validation.
-- Do not claim the latest head is CI-green or merge-ready until a full CI run completes successfully.
+- CI run #238 passed all checks on the generation pipeline before base synchronization.
+- After synchronization to `ed09b1b`, both CI runs #239 and #240 completed successfully.
+- Both latest-head runs passed dependency installation, lint, typecheck, unit tests, build, Playwright browser installation and end-to-end tests.
+- CI green and GitHub mergeability are validation signals, not approval to merge. PR #16 remains draft and unmerged.
 
 ## Pending work
 
-### P0 — CI and PR stack
+### P0 — Review and lifecycle completeness
 
-- [ ] Obtain a fresh full CI run on the exact latest PR #16 head and fix any failures.
-- [ ] Synchronize PR #16 with the four commits added to its base branch without overwriting PR #16's own CI workflow changes.
-- [ ] Recheck PR #14 → #15 → #16 dependency order and mergeability before any merge. No PR has been merged as part of this work.
+- [ ] Audit `regenerateLesson` and any worksheet/quiz/homework regeneration flows for consistent validation, request tracking, persistence and atomic completion semantics.
+- [ ] Review whether generation completion metadata always records the correct resource ID and provider/model details in every path.
+- [ ] Add a real PostgreSQL integration test proving resource persistence rolls back when generation completion tracking fails.
+- [ ] Recheck PR #14 → #15 → #16 dependency order before requesting review or merging. No PR has been merged as part of this work.
 
 ### P1 — Resilience follow-through
 
-- [ ] Add service-level transaction rollback tests that prove a resource is not committed when generation completion tracking fails.
 - [ ] Verify teacher-facing UI clearly labels sample fallback content before teachers use it.
 - [ ] Consider provider-specific Retry-After support and operational metrics after baseline CI is green.
 - [ ] Ensure deployed environment variables are documented: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
@@ -80,18 +85,18 @@ Complete atomic generation lifecycle persistence and verify the shared AI pipeli
 ### P2 — Product quality
 
 - [ ] Improve teacher-safe provider failure messaging and generation status visibility.
-- [ ] Add end-to-end coverage across all four resource types.
+- [ ] Add end-to-end coverage across all four resource types and their regeneration flows.
 - [ ] Add operational metrics for provider latency, retry count, fallback rate and estimated cost.
 
 ## Last-session handover
 
-- Fixed CI lint's `preserve-caught-error` failure by attaching the original pipeline exception as the cause.
-- Added optional Prisma transaction support to `GenerationRequestRepository.update`.
-- Moved successful generation completion updates into the same transaction as resource creation and content synchronization for lessons, worksheets, quizzes and homework.
-- Added a regression test asserting that completion metadata is written through the resource transaction.
-- Updated PR #16's description to reflect the actual integration and the outstanding CI/base synchronization blockers.
-- No PR merges, production deployments, environment changes or database migrations were performed.
+- Centralized successful generation persistence in `persistTrackedGeneration`.
+- Moved resource creation, content synchronization and completion metadata updates into one Prisma transaction for all four resource types.
+- Failure tracking occurs outside the rolled-back transaction; simultaneous tracking failures preserve both errors.
+- Synchronized PR #16 with PR #15 using merge commit `ed09b1b8`, preserving PR #16's implementation and CI workflow while bringing in the updated base and provenance tests.
+- Both latest-head CI runs (#239 and #240) passed all checks.
+- PR #16 is still a draft and unmerged. No production deployment, database migration or environment change was performed.
 
 ## Next exact action
 
-Get a fresh full CI result on head `b2c0d3e`. Then safely synchronize PR #16 with its updated base branch and add a transaction rollback test before requesting review.
+Audit all regeneration code paths for the same atomic lifecycle guarantees, then add a real PostgreSQL rollback integration test. Keep PR #16 unmerged until the dependency stack is reviewed and explicit approval is given.
