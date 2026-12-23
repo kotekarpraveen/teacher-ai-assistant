@@ -10,8 +10,6 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
   const suffix = randomUUID();
   const email = `generation-atomicity-${suffix}@example.test`;
   let teacherId: string | undefined;
-  let generationRequestId: string | undefined;
-  let lessonId: string | undefined;
 
   beforeAll(async () => {
     await prisma.$executeRawUnsafe(`
@@ -81,7 +79,6 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
         inputContext: { topic: "Atomicity" },
       },
     });
-    generationRequestId = generationRequest.id;
 
     const lesson = await prisma.lesson.create({
       data: {
@@ -97,7 +94,6 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
         content: { title: "Original lesson" },
       },
     });
-    lessonId = lesson.id;
 
     await expect(
       persistTrackedGeneration(
