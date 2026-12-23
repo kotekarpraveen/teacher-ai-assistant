@@ -4,7 +4,7 @@ const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
 
 vi.mock("../repositories/generation-request.repository", () => ({
   GenerationRequestRepository: {
-    update: updateMock,
+    transitionPending: updateMock,
   },
 }));
 
@@ -72,7 +72,7 @@ describe("buildGenerationOutputMetadata", () => {
 describe("completeTrackedGeneration", () => {
   beforeEach(() => {
     updateMock.mockReset();
-    updateMock.mockResolvedValue(undefined);
+    updateMock.mockResolvedValue({ count: 1 });
   });
 
   it("rejects completion when the accepted result has no actual provider or model", async () => {
