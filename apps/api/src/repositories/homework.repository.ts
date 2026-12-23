@@ -40,6 +40,7 @@ export class HomeworkRepository {
         teacherId,
         archivedAt: includeArchived ? undefined : null,
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
       orderBy: {
         createdAt: "desc",
       },
@@ -56,6 +57,7 @@ export class HomeworkRepository {
         id: homeworkId,
         teacherId,
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
