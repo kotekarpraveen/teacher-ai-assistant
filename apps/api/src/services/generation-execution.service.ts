@@ -7,6 +7,36 @@ import type { Prisma } from "@prisma/client";
 import { GenerationRequestRepository } from "../repositories/generation-request.repository";
 import { prisma } from "../utils/prisma";
 
+export type GenerationContentType = "LESSON" | "WORKSHEET" | "QUIZ" | "HOMEWORK";
+
+export interface GenerationOutputMetadataInput {
+  contentType: GenerationContentType;
+  promptVersion: string;
+  qualityScore: number;
+  generationMode?: "CREATE" | "REGENERATE";
+  details?: Record<string, Prisma.InputJsonValue | null>;
+}
+
+export function buildGenerationOutputMetadata(
+  input: GenerationOutputMetadataInput,
+): Prisma.InputJsonObject {
+  if (!input.promptVersion.trim()) {
+    throw new Error("Generation promptVersion must not be empty");
+  }
+  if (!Number.isFinite(input.qualityScore) || input.qualityScore < 0 || input.qualityScore > 100) {
+    throw new Error("Generation qualityScore must be between 0 and 100");
+  }
+
+  return {
+    ...input.details,
+    schemaVersion: 1,
+    contentType: input.contentType,
+    promptVersion: input.promptVersion,
+    generationMode: input.generationMode ?? "CREATE",
+    qualityScore: input.qualityScore,
+  };
+}
+
 export interface TrackedGenerationResult<TResult, TContent> {
   providerResult: TResult;
   content: TContent;
@@ -74,7 +104,31 @@ export async function completeTrackedGeneration<TResult>(
     };
   },
 ): Promise<void> {
+  if (!metadata.resourceId.trim()) {
+    throw new Error("A persisted resource ID is required to complete generation");
+  }
+
+  if (
+    typeof metadata.outputMetadata !== "object" ||
+    metadata.outputMetadata === null ||
+    Array.isArray(metadata.outputMetadata)
+  ) {
+    throw new Error("Generation output metadata must be a JSON object");
+  }
+
   const metrics = metadata.getMetrics(providerResult);
+  for (const [key, value] of Object.entries(metrics)) {
+    if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
+      throw new Error(`Generation metric ${key} must be a finite non-negative number`);
+    }
+  }
+  for (const key of ["inputTokens", "outputTokens"] as const) {
+    const value = metrics[key];
+    if (value !== undefined && !Number.isInteger(value)) {
+      throw new Error(`Generation metric ${key} must be an integer`);
+    }
+  }
+
   const providerDetails =
     typeof providerResult === "object" && providerResult !== null
       ? (providerResult as { provider?: unknown; model?: unknown })
@@ -88,11 +142,15 @@ export async function completeTrackedGeneration<TResult>(
       ? providerDetails.model
       : undefined;
 
+  if (!provider?.trim() || !model?.trim()) {
+    throw new Error("Accepted generation result must include its actual provider and model");
+  }
+
   await GenerationRequestRepository.update(generationRequestId, {
     status: "COMPLETED",
     resourceId: metadata.resourceId,
-    ...(provider ? { provider } : {}),
-    ...(model ? { model } : {}),
+    provider,
+    model,
     outputMetadata: metadata.outputMetadata,
     ...metrics,
     completedAt: new Date(),
