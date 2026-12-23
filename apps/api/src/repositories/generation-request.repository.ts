@@ -54,6 +54,17 @@ export class GenerationRequestRepository {
     });
   }
 
+  static async transitionPending(
+    id: string,
+    data: UpdateGenerationRequestData,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return (tx ?? prisma).generationRequest.updateMany({
+      where: { id, status: "PENDING" },
+      data,
+    });
+  }
+
   static async findById(id: string) {
     return prisma.generationRequest.findUnique({
       where: { id },
