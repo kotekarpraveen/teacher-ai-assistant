@@ -193,7 +193,16 @@ describe("generation execution resilience integration", () => {
 
     await completeTrackedGeneration("generation-atomic", result(), {
       resourceId: "lesson-atomic",
-      outputMetadata: { qualityScore: 90 },
+      outputMetadata: {
+        schemaVersion: 1,
+        contentType: "LESSON",
+        promptVersion: "lesson/test.v1",
+        providerPromptVersion: "lesson/provider-test.v1",
+        generationMode: "CREATE",
+        qualityScore: 90,
+        retryCount: 0,
+        fallbackUsed: false,
+      },
       tx,
       getMetrics: (generated) => ({
         latencyMs: generated.latencyMs,
@@ -240,7 +249,16 @@ describe("generation execution resilience integration", () => {
 
     await expect(
       persistTrackedGeneration("generation-rollback", result(), {
-        outputMetadata: { qualityScore: 90 },
+        outputMetadata: {
+        schemaVersion: 1,
+        contentType: "LESSON",
+        promptVersion: "lesson/test.v1",
+        providerPromptVersion: "lesson/provider-test.v1",
+        generationMode: "CREATE",
+        qualityScore: 90,
+        retryCount: 0,
+        fallbackUsed: false,
+      },
         getMetrics: (generated) => ({
           latencyMs: generated.latencyMs,
           inputTokens: generated.inputTokens,
