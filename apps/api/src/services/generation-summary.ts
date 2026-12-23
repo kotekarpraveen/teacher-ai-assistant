@@ -2,6 +2,7 @@ import type { GenerationSummaryDTO } from "@teacher-ai/contracts";
 
 interface GenerationRequestSummaryInput {
   status?: string | null;
+  provider?: string | null;
   outputMetadata?: unknown;
   completedAt?: Date | string | null;
 }
@@ -26,9 +27,11 @@ export function toGenerationSummary(
   return {
     status,
     source:
-      typeof fallbackUsed === "boolean"
-        ? fallbackUsed ? "SAMPLE_FALLBACK" : "AI"
-        : "UNKNOWN",
+      fallbackUsed === true || request.provider === "MOCK" || request.provider === "MOCK_FALLBACK"
+        ? "SAMPLE_FALLBACK"
+        : fallbackUsed === false
+          ? "AI"
+          : "UNKNOWN",
     completedAt:
       request.completedAt instanceof Date
         ? request.completedAt.toISOString()
