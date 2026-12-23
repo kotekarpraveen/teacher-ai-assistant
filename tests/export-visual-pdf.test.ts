@@ -172,7 +172,7 @@ vi.mock("@prisma/client", () => {
               return null;
             },
           ),
-        transitionPending: vi.fn().mockImplementation(async ({ where, data }: any) => {
+        updateMany: vi.fn().mockImplementation(async ({ where, data }: any) => {
           const generation = genRequests.get(where.id);
           if (!generation || generation.status !== where.status) {
             return { count: 0 };
