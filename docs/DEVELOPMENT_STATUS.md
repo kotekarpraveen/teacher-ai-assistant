@@ -12,7 +12,7 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 - Branch: `feat/common-ai-generation-pipeline`
 - Draft PR: [#16 — Add shared AI generation validation pipeline](https://github.com/kotekarpraveen/teacher-ai-assistant/pull/16)
 - Base: `feat/unified-resource-provenance-engine` (stacked PR #15).
-- Latest synchronized head: `ed09b1b81361e97b760669c93b6c26e1b3e8fc1e`.
+- Latest branch head: `81854ce5fc6a142f6b123cb1325efda787f50082`.
 - PR #16 is open, draft, unmerged, and GitHub reports it as mergeable.
 - PR #16 includes the latest PR #15 base changes; compare status is ahead 101, behind 0.
 - PR #14 and #15 remain dependencies in the draft PR stack. Review and merge in dependency order only after explicit approval.
@@ -34,8 +34,10 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 - Resource creation, content synchronization and the `GenerationRequest: COMPLETED` metadata update execute inside the same Prisma interactive transaction for lesson, worksheet, quiz and homework generation.
 - If persistence or completion tracking fails, the transaction rolls back; failure status is then recorded outside the rolled-back transaction.
 - If failure tracking also fails, both the original and tracking errors are preserved in an `AggregateError`, with the tracking error as its cause.
-- A regression test exercises transaction orchestration with a fake transaction runner. This verifies the helper's rollback contract but is **not** a live PostgreSQL rollback integration test.
-- Regeneration paths have not yet been fully audited for equivalent atomicity; see pending work.
+- Unit regression coverage verifies lesson regeneration uses tracked validation, propagates the same transaction to lesson update and content sync, and performs no persistence after validation failure.
+- A real PostgreSQL integration test installs a temporary test-only trigger that rejects `COMPLETED` generation updates, then verifies lesson and content writes roll back and the generation request is marked `FAILED` outside the rolled-back transaction.
+- The fake transaction-runner test remains as fast unit-level contract coverage; the PostgreSQL integration test now validates the actual database transaction semantics.
+- `LessonService.regenerateLesson` now uses the shared tracked generation pipeline and `persistTrackedGeneration`; lesson update, content synchronization and generation completion occur in one Prisma transaction.
 
 ### Provider resilience
 
@@ -62,18 +64,19 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 
 ## CI verification
 
-- CI run #238 passed all checks on the generation pipeline before base synchronization.
-- After synchronization to `ed09b1b`, both CI runs #239 and #240 completed successfully.
-- Both latest-head runs passed dependency installation, lint, typecheck, unit tests, build, Playwright browser installation and end-to-end tests.
+- CI runs #245 and #246 passed after the lesson regeneration refactor.
+- CI run #254 exposed a TypeScript narrowing issue in the new PostgreSQL test; it was fixed in commit `81854ce5`.
+- Latest-head PR CI run #256 completed successfully: dependency installation, lint, typecheck, PostgreSQL migration deployment, unit and PostgreSQL integration tests, build, Playwright browser installation and end-to-end tests all passed.
 - CI green and GitHub mergeability are validation signals, not approval to merge. PR #16 remains draft and unmerged.
 
 ## Pending work
 
 ### P0 — Review and lifecycle completeness
 
-- [ ] Audit `regenerateLesson` and any worksheet/quiz/homework regeneration flows for consistent validation, request tracking, persistence and atomic completion semantics.
-- [ ] Review whether generation completion metadata always records the correct resource ID and provider/model details in every path.
-- [ ] Add a real PostgreSQL integration test proving resource persistence rolls back when generation completion tracking fails.
+- [x] Refactor `regenerateLesson` to use shared validation, request tracking and atomic persistence.
+- [x] Add lesson-regeneration regression coverage for successful flow, validation failure and teacher ownership.
+- [x] Add real PostgreSQL rollback integration coverage and run it in CI against PostgreSQL 16.
+- [ ] Review whether generation completion metadata always records the correct resource ID and provider/model details in every generation path.
 - [ ] Recheck PR #14 → #15 → #16 dependency order before requesting review or merging. No PR has been merged as part of this work.
 
 ### P1 — Resilience follow-through
@@ -90,13 +93,12 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 
 ## Last-session handover
 
-- Centralized successful generation persistence in `persistTrackedGeneration`.
-- Moved resource creation, content synchronization and completion metadata updates into one Prisma transaction for all four resource types.
-- Failure tracking occurs outside the rolled-back transaction; simultaneous tracking failures preserve both errors.
-- Synchronized PR #16 with PR #15 using merge commit `ed09b1b8`, preserving PR #16's implementation and CI workflow while bringing in the updated base and provenance tests.
-- Both latest-head CI runs (#239 and #240) passed all checks.
-- PR #16 is still a draft and unmerged. No production deployment, database migration or environment change was performed.
+- Centralized successful generation persistence in `persistTrackedGeneration` for lesson, worksheet, quiz and homework creation.
+- Lesson regeneration now uses the same atomic lifecycle, with lesson update, content synchronization and completion metadata in one transaction.
+- Added dedicated lesson regeneration tests and a real PostgreSQL rollback integration test using a test-only trigger.
+- CI provisions PostgreSQL 16 and runs `prisma migrate deploy` before unit/integration tests. Latest-head PR CI run #256 passed all checks, including PostgreSQL integration and Playwright E2E.
+- PR #16 is still a draft and unmerged. CI database is ephemeral; no production database, deployment or environment was changed.
 
 ## Next exact action
 
-Audit all regeneration code paths for the same atomic lifecycle guarantees, then add a real PostgreSQL rollback integration test. Keep PR #16 unmerged until the dependency stack is reviewed and explicit approval is given.
+Review provider/model/resource metadata consistency across all generation paths, then review the PR #14 → #15 → #16 dependency stack. Keep PR #16 unmerged until the dependency stack is reviewed and explicit approval is given.
