@@ -100,6 +100,7 @@ export class HomeworkRepository {
           tasks: data.tasks as unknown as Prisma.InputJsonValue,
         }),
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
@@ -113,6 +114,7 @@ export class HomeworkRepository {
         archivedAt: new Date(),
         status: "ARCHIVED",
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
     });
   }
 }
