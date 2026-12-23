@@ -35,7 +35,10 @@ vi.mock("../repositories/class.repository", () => ({
 }));
 
 vi.mock("../repositories/generation-request.repository", () => ({
-  GenerationRequestRepository: { create: mocks.createGeneration },
+  GenerationRequestRepository: {
+    create: mocks.createGeneration,
+    findById: mocks.findGeneration,
+  },
 }));
 
 vi.mock("../services/teacher.service", () => ({
@@ -150,6 +153,13 @@ describe("LessonService.regenerateLesson", () => {
       preferredLanguage: "English",
     });
     mocks.createGeneration.mockResolvedValue({ id: "generation-new" });
+    mocks.findGeneration.mockResolvedValue({
+      id: "generation-new",
+      status: "COMPLETED",
+      provider: "MOCK",
+      outputMetadata: { fallbackUsed: true },
+      completedAt: new Date(),
+    });
     mocks.generateLesson.mockResolvedValue(generatedResult);
     mocks.buildContext.mockReturnValue({ classId: "class-1", topic: "Microorganisms" });
     mocks.executeTrackedGeneration.mockImplementation(async (_id, options) => ({
