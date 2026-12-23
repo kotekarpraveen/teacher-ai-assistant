@@ -21,6 +21,8 @@ describe("buildGenerationOutputMetadata", () => {
         promptVersion: "quiz/generate.v1",
         providerPromptVersion: "quiz-prompt.v3",
         qualityScore: 94,
+        retryCount: 2,
+        fallbackUsed: true,
         details: { questionCount: 12, totalMarks: 24 },
       }),
     ).toEqual({
@@ -28,6 +30,8 @@ describe("buildGenerationOutputMetadata", () => {
       contentType: "QUIZ",
       promptVersion: "quiz/generate.v1",
       providerPromptVersion: "quiz-prompt.v3",
+      retryCount: 2,
+      fallbackUsed: true,
       generationMode: "CREATE",
       qualityScore: 94,
       questionCount: 12,
