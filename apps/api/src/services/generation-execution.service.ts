@@ -12,6 +12,7 @@ export type GenerationContentType = "LESSON" | "WORKSHEET" | "QUIZ" | "HOMEWORK"
 export interface GenerationOutputMetadataInput {
   contentType: GenerationContentType;
   promptVersion: string;
+  providerPromptVersion: string;
   qualityScore: number;
   generationMode?: "CREATE" | "REGENERATE";
   details?: Record<string, Prisma.InputJsonValue | null>;
@@ -23,6 +24,9 @@ export function buildGenerationOutputMetadata(
   if (!input.promptVersion.trim()) {
     throw new Error("Generation promptVersion must not be empty");
   }
+  if (!input.providerPromptVersion.trim()) {
+    throw new Error("Generation providerPromptVersion must not be empty");
+  }
   if (!Number.isFinite(input.qualityScore) || input.qualityScore < 0 || input.qualityScore > 100) {
     throw new Error("Generation qualityScore must be between 0 and 100");
   }
@@ -32,6 +36,7 @@ export function buildGenerationOutputMetadata(
     schemaVersion: 1,
     contentType: input.contentType,
     promptVersion: input.promptVersion,
+    providerPromptVersion: input.providerPromptVersion,
     generationMode: input.generationMode ?? "CREATE",
     qualityScore: input.qualityScore,
   };
