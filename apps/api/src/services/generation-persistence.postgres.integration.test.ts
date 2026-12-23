@@ -108,7 +108,16 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
           estimatedCost: 0,
         },
         {
-          outputMetadata: { qualityScore: 95 },
+          outputMetadata: {
+            schemaVersion: 1,
+            contentType: "LESSON",
+            promptVersion: "lesson/integration-test",
+            providerPromptVersion: "lesson/provider-integration-test",
+            generationMode: "CREATE",
+            qualityScore: 95,
+            retryCount: 0,
+            fallbackUsed: false,
+          },
           getMetrics: (result) => ({
             latencyMs: result.latencyMs,
             inputTokens: result.inputTokens,
