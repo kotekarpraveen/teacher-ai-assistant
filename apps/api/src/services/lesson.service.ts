@@ -48,7 +48,8 @@ export class LessonService {
       (resource.generationRequestId
         ? await GenerationRequestRepository.findById(resource.generationRequestId)
         : null);
-    return { ...resource, generationSummary: toGenerationSummary(request) };
+    const { generationRequest: _generationRequest, ...resourceData } = resource;
+    return { ...resourceData, generationSummary: toGenerationSummary(request) };
   }
 
   static async getLessons(teacherId: string, includeArchived = false) {
