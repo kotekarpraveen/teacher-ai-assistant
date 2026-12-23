@@ -34,6 +34,12 @@ export class HomeworkController {
         authReq.user!.id,
         parsed.data,
       );
+      if (!homework) {
+        res.status(500).json({
+          error: "Homework was generated but could not be retrieved",
+        });
+        return;
+      }
       res.status(201).json({
         homework: HomeworkService.formatHomeworkDTO(homework),
       });
