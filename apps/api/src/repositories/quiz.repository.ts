@@ -73,6 +73,7 @@ export class QuizRepository {
         teacherId,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -118,6 +119,7 @@ export class QuizRepository {
         },
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -179,6 +181,7 @@ export class QuizRepository {
         status: data.status,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -197,6 +200,7 @@ export class QuizRepository {
         status: "ARCHIVED",
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
