@@ -51,6 +51,7 @@ export class QuizRepository {
         archivedAt: includeArchived ? undefined : null,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
