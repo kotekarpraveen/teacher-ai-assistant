@@ -370,3 +370,11 @@ export interface CurriculumPresetsResponse {
   presets: CurriculumPresetSummary[];
 }
 
+
+
+/** Safe, teacher-facing summary of a resource's generation lifecycle. */
+export interface GenerationSummaryDTO {
+  status: "PENDING" | "COMPLETED" | "FAILED" | "UNKNOWN";
+  source: "AI" | "SAMPLE_FALLBACK" | "UNKNOWN";
+  completedAt: string | null;
+}
