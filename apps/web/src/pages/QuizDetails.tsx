@@ -9,6 +9,7 @@ import {
   ResourceMetadata,
   QuizExportModal,
   ResourceProvenancePanel,
+  GenerationSummaryPanel,
 } from "../components/resources";
 
 export const QuizDetails: React.FC = () => {
@@ -147,6 +148,8 @@ export const QuizDetails: React.FC = () => {
           />
         }
       />
+
+      <GenerationSummaryPanel summary={quiz.generationSummary} />
 
       <ResourceProvenancePanel provenance={quiz.provenance} />
 
