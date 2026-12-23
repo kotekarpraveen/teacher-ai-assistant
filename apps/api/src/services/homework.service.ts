@@ -16,6 +16,7 @@ import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import {
+  buildGenerationOutputMetadata,
   executeTrackedGeneration,
   persistTrackedGeneration,
 } from "./generation-execution.service";
@@ -101,11 +102,15 @@ export class HomeworkService {
       });
 
     const homework = await persistTrackedGeneration(genRequest.id, result, {
-      outputMetadata: {
-        score: qualityRes.score,
-        taskCount: validContent.tasks.length,
-        estimatedTimeMinutes: validContent.estimatedTimeMinutes,
-      } as Prisma.InputJsonValue,
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "HOMEWORK",
+        promptVersion,
+        qualityScore: qualityRes.score,
+        details: {
+          taskCount: validContent.tasks.length,
+          estimatedTimeMinutes: validContent.estimatedTimeMinutes,
+        },
+      }),
       getMetrics: (generationResult) => ({
         latencyMs: generationResult.latencyMs,
         inputTokens: generationResult.inputTokens,
