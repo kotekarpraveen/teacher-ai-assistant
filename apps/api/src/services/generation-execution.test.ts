@@ -119,7 +119,16 @@ describe("completeTrackedGeneration", () => {
 
     await completeTrackedGeneration("generation-1", providerResult, {
       resourceId: "lesson-1",
-      outputMetadata: { qualityScore: 92 },
+      outputMetadata: {
+        schemaVersion: 1,
+        contentType: "LESSON",
+        promptVersion: "lesson/test.v1",
+        providerPromptVersion: "lesson/provider-test.v1",
+        generationMode: "CREATE",
+        qualityScore: 92,
+        retryCount: 0,
+        fallbackUsed: false,
+      },
       getMetrics: (result) => ({
         latencyMs: result.latencyMs,
         inputTokens: result.inputTokens,
