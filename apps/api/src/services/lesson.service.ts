@@ -19,6 +19,7 @@ import { hydrateVisualLesson } from "./visual-hydration.utils";
 import { mergeLessonContent } from "./lesson-merge.utils";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { toGenerationSummary } from "./generation-summary";
 import {
   buildGenerationOutputMetadata,
   executeTrackedGeneration,
@@ -31,12 +32,21 @@ export interface ServiceError extends Error {
 
 
 export class LessonService {
+  private static async attachGenerationSummary<T extends { generationRequestId?: string | null }>(resource: T) {
+    const request = resource.generationRequestId
+      ? await GenerationRequestRepository.findById(resource.generationRequestId)
+      : null;
+    return { ...resource, generationSummary: toGenerationSummary(request) };
+  }
+
   static async getLessons(teacherId: string, includeArchived = false) {
-    return LessonRepository.findManyByTeacherId(teacherId, includeArchived);
+    const lessons = await LessonRepository.findManyByTeacherId(teacherId, includeArchived);
+    return Promise.all(lessons.map((lesson) => this.attachGenerationSummary(lesson)));
   }
 
   static async getLessonById(teacherId: string, lessonId: string) {
-    return LessonRepository.findByIdAndTeacherId(lessonId, teacherId);
+    const lesson = await LessonRepository.findByIdAndTeacherId(lessonId, teacherId);
+    return lesson ? this.attachGenerationSummary(lesson) : null;
   }
 
   static async generateLesson(
@@ -196,7 +206,7 @@ export class LessonService {
       },
     });
 
-    return lesson;
+    return this.attachGenerationSummary(lesson);
   }
 
   static async updateLesson(
@@ -370,7 +380,7 @@ export class LessonService {
         LessonOutputValidator.checkEducationalQuality(content, context),
     });
 
-    return persistTrackedGeneration(genRequest.id, result, {
+    const regenerated = await persistTrackedGeneration(genRequest.id, result, {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "LESSON",
         promptVersion,
@@ -417,5 +427,6 @@ export class LessonService {
         return updated;
       },
     });
+    return this.attachGenerationSummary(regenerated);
   }
 }
