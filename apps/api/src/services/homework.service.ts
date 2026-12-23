@@ -160,7 +160,7 @@ export class HomeworkService {
       },
     });
 
-    return homework;
+    return HomeworkRepository.findByIdAndTeacherId(homework.id, teacherId);
   }
 
   static async updateHomework(
