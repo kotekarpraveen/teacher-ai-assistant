@@ -149,6 +149,9 @@ vi.mock("@prisma/client", () => {
       };
 
       generationRequest = {
+        findUnique: vi.fn().mockImplementation(async ({ where }: any) => {
+          return genRequests.get(where.id) || null;
+        }),
         create: vi.fn().mockImplementation(async ({ data }: { data: any }) => {
           const id = randomUUID();
           const req = {
