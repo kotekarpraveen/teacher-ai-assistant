@@ -108,6 +108,7 @@ export class QuizService {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "QUIZ",
         promptVersion,
+        providerPromptVersion: result.promptVersion,
         qualityScore: qualityRes.score,
         details: {
           questionCount: validContent.questions.length,
