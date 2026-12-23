@@ -258,7 +258,7 @@ export class WorksheetService {
     teacherId: string;
     classId: string;
     generationRequestId?: string | null;
-    generationRequest?: { status?: string | null; outputMetadata?: unknown; completedAt?: Date | string | null } | null;
+    generationRequest?: { status?: string | null; provider?: string | null; outputMetadata?: unknown; completedAt?: Date | string | null } | null;
     title: string;
     subject: string;
     topic: string;
