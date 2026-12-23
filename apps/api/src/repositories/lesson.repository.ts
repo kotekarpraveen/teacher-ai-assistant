@@ -33,8 +33,8 @@ export class LessonRepository {
         teacherId,
         archivedAt: includeArchived ? undefined : null,
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
       orderBy: {
         createdAt: "desc",
       },
@@ -51,8 +51,8 @@ export class LessonRepository {
         id: lessonId,
         teacherId,
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
@@ -85,7 +85,7 @@ export class LessonRepository {
     return db.lesson.update({
       where: { id: lessonId },
       data,
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
@@ -99,7 +99,7 @@ export class LessonRepository {
         archivedAt: new Date(),
         status: "ARCHIVED",
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 }
