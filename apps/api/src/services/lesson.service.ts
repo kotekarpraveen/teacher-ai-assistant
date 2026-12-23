@@ -37,6 +37,7 @@ export class LessonService {
       generationRequestId?: string | null;
       generationRequest?: {
         status?: string | null;
+        provider?: string | null;
         outputMetadata?: unknown;
         completedAt?: Date | string | null;
       } | null;
