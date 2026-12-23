@@ -17,6 +17,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 import {
+  buildGenerationOutputMetadata,
   executeTrackedGeneration,
   persistTrackedGeneration,
 } from "./generation-execution.service";
@@ -100,10 +101,12 @@ export class WorksheetService {
       });
 
     const worksheet = await persistTrackedGeneration(genRequest.id, result, {
-      outputMetadata: {
-        score: qualityRes.score,
-        questionCount: validContent.questions.length,
-      } as Prisma.InputJsonValue,
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "WORKSHEET",
+        promptVersion,
+        qualityScore: qualityRes.score,
+        details: { questionCount: validContent.questions.length },
+      }),
       getMetrics: (generationResult) => ({
         latencyMs: generationResult.latencyMs,
         inputTokens: generationResult.inputTokens,
