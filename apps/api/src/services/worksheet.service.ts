@@ -104,6 +104,7 @@ export class WorksheetService {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "WORKSHEET",
         promptVersion,
+        providerPromptVersion: result.promptVersion,
         qualityScore: qualityRes.score,
         details: { questionCount: validContent.questions.length },
       }),
