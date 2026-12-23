@@ -59,8 +59,16 @@ export class LessonRepository {
         id: lessonId,
         teacherId,
       },
-      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
-      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
+      include: {
+        generationRequest: {
+          select: {
+            status: true,
+            provider: true,
+            outputMetadata: true,
+            completedAt: true,
+          },
+        },
+      },
     });
   }
 
