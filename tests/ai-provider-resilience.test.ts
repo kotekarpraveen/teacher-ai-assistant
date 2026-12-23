@@ -62,6 +62,8 @@ describe("ResilientAIProvider", () => {
     expect(sleep).toHaveBeenCalledWith(100);
     expect(fallbackCall).not.toHaveBeenCalled();
     expect(generated.provider).toBe("OPENAI");
+    expect(generated.retryCount).toBe(1);
+    expect(generated.fallbackUsed).toBe(false);
   });
 
   it("uses a clearly labelled English sample after transient retries are exhausted", async () => {
@@ -84,6 +86,8 @@ describe("ResilientAIProvider", () => {
     expect(fallbackCall).toHaveBeenCalledOnce();
     expect(generated.provider).toBe("MOCK_FALLBACK");
     expect(generated.model).toBe("mock-pedagogy-v1");
+    expect(generated.retryCount).toBe(2);
+    expect(generated.fallbackUsed).toBe(true);
   });
 
   it("does not retry or fall back for non-retryable provider errors", async () => {
@@ -254,10 +258,20 @@ describe("ResilientAIProvider", () => {
       preferredLanguage: "English",
     };
 
-    await provider.generateLesson(context());
-    await provider.generateWorksheet(worksheetContext);
-    await provider.generateQuiz(quizContext);
-    await provider.generateHomework(homeworkContext);
+    const generatedLesson = await provider.generateLesson(context());
+    const generatedWorksheet = await provider.generateWorksheet(worksheetContext);
+    const generatedQuiz = await provider.generateQuiz(quizContext);
+    const generatedHomework = await provider.generateHomework(homeworkContext);
+
+    for (const generated of [
+      generatedLesson,
+      generatedWorksheet,
+      generatedQuiz,
+      generatedHomework,
+    ]) {
+      expect(generated.retryCount).toBe(1);
+      expect(generated.fallbackUsed).toBe(false);
+    }
 
     expect(lessonCall).toHaveBeenCalledTimes(2);
     expect(worksheetCall).toHaveBeenCalledTimes(2);
