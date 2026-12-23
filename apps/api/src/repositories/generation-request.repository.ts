@@ -15,6 +15,8 @@ export interface CreateGenerationRequestData {
 export interface UpdateGenerationRequestData {
   status?: string;
   resourceId?: string | null;
+  provider?: string;
+  model?: string;
   outputMetadata?: Prisma.InputJsonValue;
   errorCode?: string | null;
   errorMessage?: string | null;
@@ -41,9 +43,24 @@ export class GenerationRequestRepository {
     });
   }
 
-  static async update(id: string, data: UpdateGenerationRequestData) {
-    return prisma.generationRequest.update({
+  static async update(
+    id: string,
+    data: UpdateGenerationRequestData,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return (tx ?? prisma).generationRequest.update({
       where: { id },
+      data,
+    });
+  }
+
+  static async transitionPending(
+    id: string,
+    data: UpdateGenerationRequestData,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return (tx ?? prisma).generationRequest.updateMany({
+      where: { id, status: "PENDING" },
       data,
     });
   }

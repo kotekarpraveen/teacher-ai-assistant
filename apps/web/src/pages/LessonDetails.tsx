@@ -8,6 +8,7 @@ import {
   ResourceHeader,
   ResourceActions,
   ResourceMetadata,
+  GenerationSummaryPanel,
 } from "../components/resources";
 import {
   BilingualSortingBoard,
@@ -111,6 +112,8 @@ export const LessonDetailsView: React.FC<LessonDetailsViewProps> = ({
           />
         }
       />
+
+      <GenerationSummaryPanel summary={lesson.generationSummary} />
 
       {/* Curriculum Visual Lesson Indicator */}
       {isVisualLesson && (

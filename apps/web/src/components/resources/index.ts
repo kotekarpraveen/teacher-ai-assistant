@@ -5,3 +5,5 @@ export * from "./QuizExportModal";
 export * from "./WorksheetExportModal";
 export * from "./UnsavedChangesDialog";
 export * from "./ResourceProvenancePanel";
+
+export * from "./GenerationSummaryPanel";

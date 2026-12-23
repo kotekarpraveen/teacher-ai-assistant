@@ -3,6 +3,7 @@ import {
   createAIProvider,
   MockAIProvider,
   OpenAIProvider,
+  ResilientAIProvider,
   setAIProvider,
   getAIProvider,
 } from "../packages/ai/index";
@@ -33,13 +34,23 @@ describe("AIProvider and Adapter Architecture", () => {
     );
   });
 
-  it("should instantiate OpenAIProvider when configured with an API key", () => {
+  it("should wrap OpenAI with bounded retry and sample fallback by default", () => {
     const provider = createAIProvider({
       provider: "OPENAI",
       apiKey: "sk-test-mock-key-12345",
       model: "gpt-4o-mini",
     });
-    expect(provider).toBeInstanceOf(OpenAIProvider);
+    expect(provider).toBeInstanceOf(ResilientAIProvider);
+  });
+
+  it("should keep retry resilience when sample fallback is disabled", () => {
+    const provider = createAIProvider({
+      provider: "OPENAI",
+      apiKey: "sk-test-mock-key-12345",
+      fallbackEnabled: false,
+      maxAttempts: 1,
+    });
+    expect(provider).toBeInstanceOf(ResilientAIProvider);
   });
 
   it("OpenAIProvider sends structured chat completions request and parses response", async () => {

@@ -7,6 +7,7 @@ import {
   ResourceHeader,
   ResourceActions,
   ResourceMetadata,
+  GenerationSummaryPanel,
 } from "../components/resources";
 
 export const HomeworkDetails: React.FC = () => {
@@ -138,6 +139,8 @@ export const HomeworkDetails: React.FC = () => {
           />
         }
       />
+
+      <GenerationSummaryPanel summary={homework.generationSummary} />
 
       {/* Instructions */}
       {homework.instructions && (

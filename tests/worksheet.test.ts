@@ -358,6 +358,14 @@ vi.mock("@prisma/client", () => {
               return null;
             },
           ),
+        updateMany: vi.fn().mockImplementation(async ({ where, data }: any) => {
+          const generation = genRequests.get(where.id);
+          if (!generation || generation.status !== where.status) {
+            return { count: 0 };
+          }
+          Object.assign(generation, data);
+          return { count: 1 };
+        }),
       };
     },
     Prisma: {
@@ -624,8 +632,8 @@ describe("Worksheet Generation Foundation", () => {
         topic: "Unsafe Topic",
       });
 
-    expect(res.status).toBe(502);
-    expect(res.body.error).toContain("Safety violation detected");
+    expect(res.status).toBe(422);
+    expect(res.body.error).toContain("Generated content failed the safety check");
   });
 
   it("handles educational quality violation during generation", async () => {

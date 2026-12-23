@@ -33,6 +33,8 @@ export interface LessonGenerationResult {
   inputTokens: number;
   outputTokens: number;
   estimatedCost: number;
+  retryCount?: number;
+  fallbackUsed?: boolean;
 }
 
 export interface WorksheetGenerationContext {
@@ -62,6 +64,8 @@ export interface WorksheetGenerationResult {
   inputTokens: number;
   outputTokens: number;
   estimatedCost: number;
+  retryCount?: number;
+  fallbackUsed?: boolean;
 }
 
 export interface QuizGenerationContext {
@@ -91,6 +95,8 @@ export interface QuizGenerationResult {
   inputTokens: number;
   outputTokens: number;
   estimatedCost: number;
+  retryCount?: number;
+  fallbackUsed?: boolean;
 }
 
 export interface HomeworkGenerationContext {
@@ -121,6 +127,8 @@ export interface HomeworkGenerationResult {
   inputTokens: number;
   outputTokens: number;
   estimatedCost: number;
+  retryCount?: number;
+  fallbackUsed?: boolean;
 }
 
 export interface SafetyCheckResult {

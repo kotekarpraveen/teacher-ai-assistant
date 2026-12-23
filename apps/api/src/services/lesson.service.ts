@@ -19,6 +19,12 @@ import { hydrateVisualLesson } from "./visual-hydration.utils";
 import { mergeLessonContent } from "./lesson-merge.utils";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { toGenerationSummary } from "./generation-summary";
+import {
+  buildGenerationOutputMetadata,
+  executeTrackedGeneration,
+  persistTrackedGeneration,
+} from "./generation-execution.service";
 
 export interface ServiceError extends Error {
   statusCode?: number;
@@ -26,12 +32,36 @@ export interface ServiceError extends Error {
 
 
 export class LessonService {
+  private static async attachGenerationSummary<
+    T extends {
+      generationRequestId?: string | null;
+      generationRequest?: {
+        status?: string | null;
+        provider?: string | null;
+        outputMetadata?: unknown;
+        completedAt?: Date | string | null;
+      } | null;
+    },
+  >(resource: T) {
+    const request =
+      resource.generationRequest ??
+      (resource.generationRequestId
+        ? await GenerationRequestRepository.findById(resource.generationRequestId)
+        : null);
+    const resourceData = Object.fromEntries(
+      Object.entries(resource).filter(([key]) => key !== "generationRequest"),
+    ) as Omit<T, "generationRequest">;
+    return { ...resourceData, generationSummary: toGenerationSummary(request) };
+  }
+
   static async getLessons(teacherId: string, includeArchived = false) {
-    return LessonRepository.findManyByTeacherId(teacherId, includeArchived);
+    const lessons = await LessonRepository.findManyByTeacherId(teacherId, includeArchived);
+    return Promise.all(lessons.map((lesson) => this.attachGenerationSummary(lesson)));
   }
 
   static async getLessonById(teacherId: string, lessonId: string) {
-    return LessonRepository.findByIdAndTeacherId(lessonId, teacherId);
+    const lesson = await LessonRepository.findByIdAndTeacherId(lessonId, teacherId);
+    return lesson ? this.attachGenerationSummary(lesson) : null;
   }
 
   static async generateLesson(
@@ -92,129 +122,81 @@ export class LessonService {
       inputContext: context as unknown as Prisma.InputJsonValue,
     });
 
-    let result;
-    try {
-      result = await provider.generateLesson(context);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "AI provider failed to generate lesson";
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "PROVIDER_ERROR",
-        errorMessage: message,
-        completedAt: new Date(),
+    const { providerResult: result, content: validContent, quality: qualityRes } =
+      await executeTrackedGeneration(genRequest.id, {
+        generate: () => provider.generateLesson(context),
+        getRawOutput: (generationResult) => generationResult.rawOutput,
+        getParsedContent: (generationResult) => generationResult.parsedContent,
+        parseJson: LessonOutputValidator.parseJson,
+        transformParsedOutput: (parsed) => {
+          if (!parsed || typeof parsed !== "object") {
+            return parsed;
+          }
+
+          const content = parsed as Record<string, unknown>;
+          if (curriculumEntry && content.visualExplanation) {
+            const visualRes = LessonOutputValidator.validateVisualSchema(
+              content.visualExplanation,
+            );
+            if (!visualRes.success || !visualRes.data) {
+              throw new Error(
+                visualRes.error || "Visual schema validation failed",
+              );
+            }
+
+            if (!lessonProvenance) {
+              throw new Error(
+                "Verified lesson provenance could not be resolved.",
+              );
+            }
+
+            return {
+              ...content,
+              visualExplanation: hydrateVisualLesson(
+                visualRes.data,
+                lessonProvenance,
+              ),
+            };
+          }
+
+          return content;
+        },
+        validateSchema: LessonOutputValidator.validateSchema,
+        checkSafety: LessonOutputValidator.checkSafety,
+        checkQuality: (content) =>
+          LessonOutputValidator.checkEducationalQuality(content, context),
       });
-      const error: ServiceError = new Error("AI provider failed to generate lesson");
-      error.statusCode = 502;
-      throw error;
-    }
 
-    let parsed: unknown;
-    try {
-      parsed = result.parsedContent || LessonOutputValidator.parseJson(result.rawOutput);
-    } catch {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "MALFORMED_JSON",
-        errorMessage: "AI output could not be parsed as valid JSON",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error("Failed to parse AI output into valid JSON");
-      error.statusCode = 502;
-      throw error;
-    }
-
-    let contentToValidate = parsed as Record<string, unknown>;
-    if (curriculumEntry && contentToValidate?.visualExplanation) {
-      const visualRes = LessonOutputValidator.validateVisualSchema(
-        contentToValidate.visualExplanation,
-      );
-      if (!visualRes.success || !visualRes.data) {
-        await GenerationRequestRepository.update(genRequest.id, {
-          status: "FAILED",
-          errorCode: "SCHEMA_VALIDATION_FAILED",
-          errorMessage: visualRes.error || "Visual schema validation failed",
-          completedAt: new Date(),
-        });
-        const error: ServiceError = new Error(
-          `Visual schema validation failed: ${visualRes.error}`,
-        );
-        error.statusCode = 502;
-        throw error;
-      }
-
-      // Provenance is resolved from the shared server-owned curriculum source.
-      if (!lessonProvenance) {
-        const error: ServiceError = new Error("Verified lesson provenance could not be resolved.");
-        error.statusCode = 400;
-        throw error;
-      }
-
-      const hydratedVisual = hydrateVisualLesson(visualRes.data, lessonProvenance);
-      contentToValidate = {
-        ...contentToValidate,
-        visualExplanation: hydratedVisual,
-      };
-    }
-
-    const schemaRes = LessonOutputValidator.validateSchema(contentToValidate);
-    if (!schemaRes.success || !schemaRes.data) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SCHEMA_VALIDATION_FAILED",
-        errorMessage: schemaRes.error || "Schema validation failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(`Lesson schema validation failed: ${schemaRes.error}`);
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const safetyRes = LessonOutputValidator.checkSafety(schemaRes.data);
-    if (!safetyRes.isSafe) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SAFETY_VIOLATION",
-        errorMessage: safetyRes.reason || "Safety policy violation",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(`Safety policy violation: ${safetyRes.reason}`);
-      error.statusCode = 422;
-      throw error;
-    }
-
-    const qualityRes = LessonOutputValidator.checkEducationalQuality(
-      schemaRes.data,
-      context,
-    );
-    if (!qualityRes.isAcceptable) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "QUALITY_CHECK_FAILED",
-        errorMessage: qualityRes.feedback?.join("; ") || "Quality check failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Educational quality check failed: ${qualityRes.feedback?.join("; ")}`,
-      );
-      error.statusCode = 422;
-      throw error;
-    }
-
-    const lesson = await prisma.$transaction(
-      async (tx) => {
+    const lesson = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "LESSON",
+        promptVersion,
+        providerPromptVersion: result.promptVersion,
+        retryCount: result.retryCount ?? 0,
+        fallbackUsed: result.fallbackUsed ?? result.provider === "MOCK_FALLBACK",
+        qualityScore: qualityRes.score,
+        details: { curriculumTopicId: curriculumEntry?.id ?? null },
+      }),
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
         const created = await LessonRepository.create(
           {
             teacherId,
             classId: targetClass.id,
             generationRequestId: genRequest.id,
-            title: schemaRes.data!.title || data.topic,
+            title: validContent.title || data.topic,
             subject: data.subject,
             topic: data.topic,
             curriculumBoard: context.curriculumBoard,
             difficulty: data.difficulty,
             durationMinutes: data.durationMinutes,
             status: "DRAFT",
-            content: schemaRes.data as unknown as Prisma.InputJsonValue,
+            content: validContent as unknown as Prisma.InputJsonValue,
           },
           tx,
         );
@@ -237,21 +219,9 @@ export class LessonService {
 
         return created;
       },
-      { maxWait: 15000, timeout: 30000 },
-    );
-
-    await GenerationRequestRepository.update(genRequest.id, {
-      status: "SUCCESS",
-      resourceId: lesson.id,
-      outputMetadata: { qualityScore: qualityRes.score },
-      latencyMs: result.latencyMs,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      estimatedCost: result.estimatedCost,
-      completedAt: new Date(),
     });
 
-    return lesson;
+    return this.attachGenerationSummary(lesson);
   }
 
   static async updateLesson(
@@ -368,7 +338,6 @@ export class LessonService {
     }
 
     const existingContent = existing.content as unknown as LessonContent;
-
     const profile = await TeacherService.getProfileByUserId(teacherId);
 
     const context = LessonContextBuilder.buildContext(
@@ -380,7 +349,8 @@ export class LessonService {
         difficulty: existing.difficulty as "EASY" | "MEDIUM" | "HARD",
         curriculumBoard: existing.curriculumBoard || undefined,
         teacherInstructions:
-          teacherInstructions || (existingContent as { teacherInstructions?: string })?.teacherInstructions,
+          teacherInstructions ||
+          (existingContent as { teacherInstructions?: string })?.teacherInstructions,
       },
       {
         id: targetClass.id,
@@ -392,10 +362,12 @@ export class LessonService {
     );
 
     const provider = getAIProvider();
-    const promptVersion = "lesson/generate.v1";
-
-    const providerType = process.env.AI_PROVIDER || "MOCK";
-    const modelName = process.env.OPENAI_MODEL || (providerType === "OPENAI" ? "gpt-4o-mini" : "mock-pedagogy-v1");
+    const promptVersion = "lesson/regenerate.v1";
+    const providerType =
+      process.env.AI_PROVIDER || "MOCK";
+    const modelName =
+      process.env.OPENAI_MODEL ||
+      (providerType === "OPENAI" ? "gpt-4o-mini" : "mock-pedagogy-v1");
 
     const genRequest = await GenerationRequestRepository.create({
       teacherId,
@@ -408,89 +380,43 @@ export class LessonService {
       inputContext: context as unknown as Prisma.InputJsonValue,
     });
 
-    let result;
-    try {
-      result = await provider.generateLesson(context);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "AI provider failed to regenerate lesson";
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "PROVIDER_ERROR",
-        errorMessage: message,
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error("AI provider failed to regenerate lesson");
-      error.statusCode = 502;
-      throw error;
-    }
+    const {
+      providerResult: result,
+      content: validContent,
+      quality: qualityRes,
+    } = await executeTrackedGeneration(genRequest.id, {
+      generate: () => provider.generateLesson(context),
+      getRawOutput: (generationResult) => generationResult.rawOutput,
+      getParsedContent: (generationResult) => generationResult.parsedContent,
+      parseJson: LessonOutputValidator.parseJson,
+      validateSchema: LessonOutputValidator.validateSchema,
+      checkSafety: LessonOutputValidator.checkSafety,
+      checkQuality: (content) =>
+        LessonOutputValidator.checkEducationalQuality(content, context),
+    });
 
-    let parsed: unknown;
-    try {
-      parsed = result.parsedContent || LessonOutputValidator.parseJson(result.rawOutput);
-    } catch {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "MALFORMED_JSON",
-        errorMessage: "AI output could not be parsed as valid JSON",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error("Failed to parse AI output into valid JSON");
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const schemaRes = LessonOutputValidator.validateSchema(parsed);
-    if (!schemaRes.success || !schemaRes.data) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SCHEMA_VALIDATION_FAILED",
-        errorMessage: schemaRes.error || "Schema validation failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(`Lesson schema validation failed: ${schemaRes.error}`);
-      error.statusCode = 502;
-      throw error;
-    }
-
-    const safetyRes = LessonOutputValidator.checkSafety(schemaRes.data);
-    if (!safetyRes.isSafe) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "SAFETY_VIOLATION",
-        errorMessage: safetyRes.reason || "Safety policy violation",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(`Safety policy violation: ${safetyRes.reason}`);
-      error.statusCode = 422;
-      throw error;
-    }
-
-    const qualityRes = LessonOutputValidator.checkEducationalQuality(
-      schemaRes.data,
-      context,
-    );
-    if (!qualityRes.isAcceptable) {
-      await GenerationRequestRepository.update(genRequest.id, {
-        status: "FAILED",
-        errorCode: "QUALITY_CHECK_FAILED",
-        errorMessage: qualityRes.feedback?.join("; ") || "Quality check failed",
-        completedAt: new Date(),
-      });
-      const error: ServiceError = new Error(
-        `Educational quality check failed: ${qualityRes.feedback?.join("; ")}`,
-      );
-      error.statusCode = 422;
-      throw error;
-    }
-
-    // Only update upon full validation success
-    const updatedLesson = await prisma.$transaction(
-      async (tx) => {
+    const regenerated = await persistTrackedGeneration(genRequest.id, result, {
+      outputMetadata: buildGenerationOutputMetadata({
+        contentType: "LESSON",
+        promptVersion,
+        providerPromptVersion: result.promptVersion,
+        retryCount: result.retryCount ?? 0,
+        fallbackUsed: result.fallbackUsed ?? result.provider === "MOCK_FALLBACK",
+        qualityScore: qualityRes.score,
+        generationMode: "REGENERATE",
+      }),
+      getMetrics: (generationResult) => ({
+        latencyMs: generationResult.latencyMs,
+        inputTokens: generationResult.inputTokens,
+        outputTokens: generationResult.outputTokens,
+        estimatedCost: generationResult.estimatedCost,
+      }),
+      persistResource: async (tx) => {
         const updated = await LessonRepository.update(
           lessonId,
           {
-            title: schemaRes.data!.title,
-            content: schemaRes.data as unknown as Prisma.InputJsonValue,
+            title: validContent.title,
+            content: validContent as unknown as Prisma.InputJsonValue,
             generationRequestId: genRequest.id,
             status: "DRAFT",
           },
@@ -515,20 +441,7 @@ export class LessonService {
 
         return updated;
       },
-      { maxWait: 15000, timeout: 30000 },
-    );
-
-
-    await GenerationRequestRepository.update(genRequest.id, {
-      status: "SUCCESS",
-      outputMetadata: { qualityScore: qualityRes.score },
-      latencyMs: result.latencyMs,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      estimatedCost: result.estimatedCost,
-      completedAt: new Date(),
     });
-
-    return updatedLesson;
+    return this.attachGenerationSummary(regenerated);
   }
 }

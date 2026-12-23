@@ -483,6 +483,9 @@ vi.mock("@prisma/client", () => {
       };
 
       generationRequest = {
+        findUnique: vi.fn().mockImplementation(async ({ where }: any) => {
+          return genRequests.get(where.id) || null;
+        }),
         create: vi.fn().mockImplementation(async ({ data }: any) => {
           const id = randomUUID();
           const gen = { id, ...data, createdAt: new Date() };
@@ -496,6 +499,14 @@ vi.mock("@prisma/client", () => {
             return gen;
           }
           return null;
+        }),
+        updateMany: vi.fn().mockImplementation(async ({ where, data }: any) => {
+          const generation = genRequests.get(where.id);
+          if (!generation || generation.status !== where.status) {
+            return { count: 0 };
+          }
+          Object.assign(generation, data);
+          return { count: 1 };
         }),
       };
     },

@@ -148,7 +148,7 @@ export class LessonController {
       const sErr = err as ServiceError;
       const status = sErr.statusCode || 500;
       res.status(status).json({
-        error: sErr.message || "Failed to regenerate lesson",
+        error: createSafeErrorMessage(sErr, "Failed to regenerate lesson"),
       });
     }
   }

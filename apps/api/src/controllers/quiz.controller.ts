@@ -8,6 +8,7 @@ import {
   type ServiceError,
 } from "../services/quiz.service";
 import { ExportService } from "../services/export.service";
+import { createSafeErrorMessage } from "../utils/redaction";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -33,6 +34,12 @@ export class QuizController {
         authReq.user!.id,
         parsed.data,
       );
+      if (!quiz) {
+        res.status(500).json({
+          error: "Quiz was generated but could not be retrieved",
+        });
+        return;
+      }
       res.status(201).json({
         quiz: QuizService.formatQuizDTO(quiz),
       });
@@ -40,7 +47,7 @@ export class QuizController {
       const sErr = err as ServiceError;
       const status = sErr.statusCode || 500;
       res.status(status).json({
-        error: sErr.message || "Failed to generate quiz",
+        error: createSafeErrorMessage(sErr, "Failed to generate quiz"),
       });
     }
   }

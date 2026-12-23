@@ -8,6 +8,7 @@ import {
   type ServiceError,
 } from "../services/homework.service";
 import { ExportService } from "../services/export.service";
+import { createSafeErrorMessage } from "../utils/redaction";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -33,6 +34,12 @@ export class HomeworkController {
         authReq.user!.id,
         parsed.data,
       );
+      if (!homework) {
+        res.status(500).json({
+          error: "Homework was generated but could not be retrieved",
+        });
+        return;
+      }
       res.status(201).json({
         homework: HomeworkService.formatHomeworkDTO(homework),
       });
@@ -40,7 +47,7 @@ export class HomeworkController {
       const sErr = err as ServiceError;
       const status = sErr.statusCode || 500;
       res.status(status).json({
-        error: sErr.message || "Failed to generate homework",
+        error: createSafeErrorMessage(sErr, "Failed to generate homework"),
       });
     }
   }

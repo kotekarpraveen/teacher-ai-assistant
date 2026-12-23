@@ -1,4 +1,5 @@
 export * from "./src/types";
+export * from "./src/pipeline/generationPipeline";
 export * from "./src/context/lessonContextBuilder";
 export * from "./src/context/worksheetContextBuilder";
 export * from "./src/context/quizContextBuilder";
