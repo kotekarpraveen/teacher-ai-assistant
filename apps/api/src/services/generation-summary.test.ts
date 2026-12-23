@@ -10,6 +10,10 @@ describe("toGenerationSummary", () => {
     expect(toGenerationSummary({ status: "COMPLETED", outputMetadata: { fallbackUsed: true }, completedAt: null })).toEqual({ status: "COMPLETED", source: "SAMPLE_FALLBACK", completedAt: null });
   });
 
+  it("labels mock-provider output as sample fallback", () => {
+    expect(toGenerationSummary({ status: "COMPLETED", provider: "MOCK", outputMetadata: { fallbackUsed: false } }).source).toBe("SAMPLE_FALLBACK");
+  });
+
   it("preserves pending and failed lifecycle states", () => {
     expect(toGenerationSummary({ status: "PENDING" }).status).toBe("PENDING");
     expect(toGenerationSummary({ status: "FAILED" }).status).toBe("FAILED");
