@@ -109,6 +109,8 @@ export class QuizService {
         contentType: "QUIZ",
         promptVersion,
         providerPromptVersion: result.promptVersion,
+        retryCount: result.retryCount ?? 0,
+        fallbackUsed: result.fallbackUsed ?? result.provider === "MOCK_FALLBACK",
         qualityScore: qualityRes.score,
         details: {
           questionCount: validContent.questions.length,
