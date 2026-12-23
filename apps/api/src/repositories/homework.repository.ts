@@ -40,7 +40,7 @@ export class HomeworkRepository {
         teacherId,
         archivedAt: includeArchived ? undefined : null,
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
       orderBy: {
         createdAt: "desc",
       },
@@ -57,7 +57,7 @@ export class HomeworkRepository {
         id: homeworkId,
         teacherId,
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
@@ -100,7 +100,7 @@ export class HomeworkRepository {
           tasks: data.tasks as unknown as Prisma.InputJsonValue,
         }),
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
@@ -114,7 +114,7 @@ export class HomeworkRepository {
         archivedAt: new Date(),
         status: "ARCHIVED",
       },
-      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
+      include: { generationRequest: { select: { status: true, provider: true, outputMetadata: true, completedAt: true } } },
     });
   }
 }
