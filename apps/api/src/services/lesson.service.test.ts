@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   findClass: vi.fn(),
   getProfile: vi.fn(),
   createGeneration: vi.fn(),
+  findGeneration: vi.fn(),
   updateLesson: vi.fn(),
   syncResource: vi.fn(),
   generateLesson: vi.fn(),
