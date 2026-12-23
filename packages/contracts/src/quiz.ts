@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ResourceProvenance } from "./lesson";
+import type { GenerationSummaryDTO, ResourceProvenance } from "./lesson";
 import { QuestionTypeEnum, type QuestionType } from "./worksheet";
 
 export const QuizDifficultyEnum = z.enum(["EASY", "MEDIUM", "HARD"]);
@@ -107,6 +107,7 @@ export interface QuizDTO {
   teacherId: string;
   classId: string;
   generationRequestId: string | null;
+  generationSummary: GenerationSummaryDTO;
   title: string;
   subject: string;
   topic: string;
