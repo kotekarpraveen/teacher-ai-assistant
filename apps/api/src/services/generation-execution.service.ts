@@ -104,6 +104,53 @@ export async function executeTrackedGeneration<TResult, TContent>(
   }
 }
 
+function assertStandardGenerationOutputMetadata(
+  value: Prisma.InputJsonValue,
+): asserts value is Prisma.InputJsonObject {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("Generation output metadata must be a JSON object");
+  }
+
+  const metadata = value as Record<string, unknown>;
+  const validContentTypes = ["LESSON", "WORKSHEET", "QUIZ", "HOMEWORK"];
+  if (metadata.schemaVersion !== 1) {
+    throw new Error("Generation output metadata schemaVersion must be 1");
+  }
+  if (!validContentTypes.includes(String(metadata.contentType))) {
+    throw new Error("Generation output metadata contentType is invalid");
+  }
+  if (typeof metadata.promptVersion !== "string" || !metadata.promptVersion.trim()) {
+    throw new Error("Generation output metadata promptVersion is required");
+  }
+  if (
+    typeof metadata.providerPromptVersion !== "string" ||
+    !metadata.providerPromptVersion.trim()
+  ) {
+    throw new Error("Generation output metadata providerPromptVersion is required");
+  }
+  if (metadata.generationMode !== "CREATE" && metadata.generationMode !== "REGENERATE") {
+    throw new Error("Generation output metadata generationMode is invalid");
+  }
+  if (
+    typeof metadata.qualityScore !== "number" ||
+    !Number.isFinite(metadata.qualityScore) ||
+    metadata.qualityScore < 0 ||
+    metadata.qualityScore > 100
+  ) {
+    throw new Error("Generation output metadata qualityScore is invalid");
+  }
+  if (
+    typeof metadata.retryCount !== "number" ||
+    !Number.isInteger(metadata.retryCount) ||
+    metadata.retryCount < 0
+  ) {
+    throw new Error("Generation output metadata retryCount is invalid");
+  }
+  if (typeof metadata.fallbackUsed !== "boolean") {
+    throw new Error("Generation output metadata fallbackUsed is required");
+  }
+}
+
 export async function completeTrackedGeneration<TResult>(
   generationRequestId: string,
   providerResult: TResult,
@@ -123,13 +170,7 @@ export async function completeTrackedGeneration<TResult>(
     throw new Error("A persisted resource ID is required to complete generation");
   }
 
-  if (
-    typeof metadata.outputMetadata !== "object" ||
-    metadata.outputMetadata === null ||
-    Array.isArray(metadata.outputMetadata)
-  ) {
-    throw new Error("Generation output metadata must be a JSON object");
-  }
+  assertStandardGenerationOutputMetadata(metadata.outputMetadata);
 
   const metrics = metadata.getMetrics(providerResult);
   for (const [key, value] of Object.entries(metrics)) {
