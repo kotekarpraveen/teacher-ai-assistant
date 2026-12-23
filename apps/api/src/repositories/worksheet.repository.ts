@@ -51,6 +51,7 @@ export class WorksheetRepository {
         archivedAt: includeArchived ? undefined : null,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
