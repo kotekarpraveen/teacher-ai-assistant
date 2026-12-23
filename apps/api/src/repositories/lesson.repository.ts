@@ -33,6 +33,7 @@ export class LessonRepository {
         teacherId,
         archivedAt: includeArchived ? undefined : null,
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
       orderBy: {
         createdAt: "desc",
       },
@@ -49,6 +50,7 @@ export class LessonRepository {
         id: lessonId,
         teacherId,
       },
+      include: { generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } } },
     });
   }
 
