@@ -34,6 +34,12 @@ export class QuizController {
         authReq.user!.id,
         parsed.data,
       );
+      if (!quiz) {
+        res.status(500).json({
+          error: "Quiz was generated but could not be retrieved",
+        });
+        return;
+      }
       res.status(201).json({
         quiz: QuizService.formatQuizDTO(quiz),
       });
