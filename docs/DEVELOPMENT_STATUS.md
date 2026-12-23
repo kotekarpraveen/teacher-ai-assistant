@@ -5,7 +5,7 @@
 
 ## Current focus
 
-Complete the shared AI generation lifecycle safely, then audit regeneration paths and strengthen database-backed rollback coverage before pilot use.
+Complete and verify the shared AI generation lifecycle, standardize metadata and retry/fallback observability, then review the stacked PR dependencies before pilot use.
 
 ## Branch and PR
 
@@ -51,12 +51,16 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 - Fallback results are explicitly labelled `provider: MOCK_FALLBACK`, `model: mock-pedagogy-v1`.
 - Schema, safety, workload and educational-quality validation remain outside the provider retry layer; validation failures are not retried or hidden by fallback.
 - Actual accepted provider and model are persisted on successful generation requests, including fallback identity.
+- All resource types use a versioned output-metadata envelope containing content type, service prompt version, actual provider prompt version, generation mode, quality score, retry count and fallback-used flag.
+- Completion validates the metadata envelope, actual provider/model, resource ID and non-negative usage metrics before recording `COMPLETED`.
+- `ResilientAIProvider` now reports retry count and whether the accepted result came from sample fallback; the values are stored in output metadata for lesson, worksheet, quiz and homework generation.
+- Generation failure responses from the lesson, worksheet, quiz and homework generation endpoints use the shared diagnostic-redaction helper.
 
 ### Tests added or corrected
 
 - Provider retry, exponential backoff, fallback, no-fallback for Kannada, non-retryable error and fallback-failure tests.
 - OpenAI HTTP status, malformed JSON and empty completion classification tests.
-- Generation tracking test for actual provider/model and usage metrics.
+- Generation tracking tests for actual provider/model, usage metrics, required metadata fields, provider prompt version and retry/fallback telemetry.
 - Regression coverage for unexpected pipeline exceptions, failure-tracking errors, transaction propagation, and rollback orchestration when completion tracking fails.
 - Added provenance tests for curriculum board selection and class-grade/teacher-subject mismatch.
 - Existing safety API expectations updated to the shared pipeline's 422 response/message.
@@ -65,8 +69,9 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 ## CI verification
 
 - CI runs #245 and #246 passed after the lesson regeneration refactor.
-- CI run #254 exposed a TypeScript narrowing issue in the new PostgreSQL test; it was fixed in commit `81854ce5`.
-- Latest-head PR CI run #256 completed successfully: dependency installation, lint, typecheck, PostgreSQL migration deployment, unit and PostgreSQL integration tests, build, Playwright browser installation and end-to-end tests all passed.
+- CI run #254 exposed a TypeScript narrowing issue in the PostgreSQL test; it was fixed in commit `81854ce5`.
+- CI run #311 completed successfully on the generation metadata/lifecycle changes: dependency installation, lint, typecheck, PostgreSQL migration deployment, unit and PostgreSQL integration tests, build, Playwright browser installation and end-to-end tests all passed.
+- Matching PR CI run #312 was still running when this snapshot was prepared.
 - CI green and GitHub mergeability are validation signals, not approval to merge. PR #16 remains draft and unmerged.
 
 ## Pending work
@@ -76,29 +81,35 @@ Complete the shared AI generation lifecycle safely, then audit regeneration path
 - [x] Refactor `regenerateLesson` to use shared validation, request tracking and atomic persistence.
 - [x] Add lesson-regeneration regression coverage for successful flow, validation failure and teacher ownership.
 - [x] Add real PostgreSQL rollback integration coverage and run it in CI against PostgreSQL 16.
-- [ ] Review whether generation completion metadata always records the correct resource ID and provider/model details in every generation path.
+- [x] Standardize and validate generation completion metadata across lesson, worksheet, quiz and homework generation.
+- [x] Record the actual provider prompt version, retry count and fallback-used flag alongside provider/model and usage metrics.
+- [x] Add tests for metadata schema validation, provider/model requirements, metric validation, and retry/fallback telemetry.
 - [ ] Recheck PR #14 → #15 → #16 dependency order before requesting review or merging. No PR has been merged as part of this work.
 
 ### P1 — Resilience follow-through
 
 - [ ] Verify teacher-facing UI clearly labels sample fallback content before teachers use it.
-- [ ] Consider provider-specific Retry-After support and operational metrics after baseline CI is green.
+- [ ] Consider provider-specific Retry-After support and broader operational metrics after baseline CI is green.
 - [ ] Ensure deployed environment variables are documented: `AI_PROVIDER_TIMEOUT_MS`, `AI_PROVIDER_MAX_ATTEMPTS`, `AI_FALLBACK_ENABLED`.
 
 ### P2 — Product quality
 
-- [ ] Improve teacher-safe provider failure messaging and generation status visibility.
+- [x] Apply shared diagnostic redaction to generation failure responses for all four resource types.
+- [ ] Improve teacher-facing generation status visibility and fallback labelling.
 - [ ] Add end-to-end coverage across all four resource types and their regeneration flows.
-- [ ] Add operational metrics for provider latency, retry count, fallback rate and estimated cost.
+- [x] Persist provider latency, retry count, fallback usage and estimated cost in generation records/metadata.
+- [ ] Add dashboard/reporting for provider latency, retry count, fallback rate and estimated cost.
 
 ## Last-session handover
 
 - Centralized successful generation persistence in `persistTrackedGeneration` for lesson, worksheet, quiz and homework creation.
 - Lesson regeneration now uses the same atomic lifecycle, with lesson update, content synchronization and completion metadata in one transaction.
 - Added dedicated lesson regeneration tests and a real PostgreSQL rollback integration test using a test-only trigger.
-- CI provisions PostgreSQL 16 and runs `prisma migrate deploy` before unit/integration tests. Latest-head PR CI run #256 passed all checks, including PostgreSQL integration and Playwright E2E.
+- Standardized generation metadata across all resource types and added provider prompt-version, retry-count and fallback-used telemetry.
+- Enforced completion invariants for metadata schema, resource ID, provider/model and usage metrics.
+- CI provisions PostgreSQL 16 and runs `prisma migrate deploy` before unit/integration tests. Latest-head push CI run #311 passed all checks, including PostgreSQL integration and Playwright E2E; matching PR run #312 was still in progress at snapshot time.
 - PR #16 is still a draft and unmerged. CI database is ephemeral; no production database, deployment or environment was changed.
 
 ## Next exact action
 
-Review provider/model/resource metadata consistency across all generation paths, then review the PR #14 → #15 → #16 dependency stack. Keep PR #16 unmerged until the dependency stack is reviewed and explicit approval is given.
+Review teacher-facing fallback/status visibility and verify the PR #14 → #15 → #16 dependency stack. Keep PR #16 unmerged until the dependency stack is reviewed and explicit approval is given.
