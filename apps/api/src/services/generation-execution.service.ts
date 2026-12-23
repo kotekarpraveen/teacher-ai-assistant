@@ -14,6 +14,8 @@ export interface GenerationOutputMetadataInput {
   promptVersion: string;
   providerPromptVersion: string;
   qualityScore: number;
+  retryCount?: number;
+  fallbackUsed?: boolean;
   generationMode?: "CREATE" | "REGENERATE";
   details?: Record<string, Prisma.InputJsonValue | null>;
 }
@@ -30,6 +32,12 @@ export function buildGenerationOutputMetadata(
   if (!Number.isFinite(input.qualityScore) || input.qualityScore < 0 || input.qualityScore > 100) {
     throw new Error("Generation qualityScore must be between 0 and 100");
   }
+  if (
+    input.retryCount !== undefined &&
+    (!Number.isInteger(input.retryCount) || input.retryCount < 0)
+  ) {
+    throw new Error("Generation retryCount must be a non-negative integer");
+  }
 
   return {
     ...input.details,
@@ -37,6 +45,8 @@ export function buildGenerationOutputMetadata(
     contentType: input.contentType,
     promptVersion: input.promptVersion,
     providerPromptVersion: input.providerPromptVersion,
+    retryCount: input.retryCount ?? 0,
+    fallbackUsed: input.fallbackUsed ?? false,
     generationMode: input.generationMode ?? "CREATE",
     qualityScore: input.qualityScore,
   };
