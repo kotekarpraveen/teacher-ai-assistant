@@ -19,6 +19,7 @@ describe("buildGenerationOutputMetadata", () => {
       buildGenerationOutputMetadata({
         contentType: "QUIZ",
         promptVersion: "quiz/generate.v1",
+        providerPromptVersion: "quiz-prompt.v3",
         qualityScore: 94,
         details: { questionCount: 12, totalMarks: 24 },
       }),
@@ -26,6 +27,7 @@ describe("buildGenerationOutputMetadata", () => {
       schemaVersion: 1,
       contentType: "QUIZ",
       promptVersion: "quiz/generate.v1",
+      providerPromptVersion: "quiz-prompt.v3",
       generationMode: "CREATE",
       qualityScore: 94,
       questionCount: 12,
@@ -38,6 +40,7 @@ describe("buildGenerationOutputMetadata", () => {
       buildGenerationOutputMetadata({
         contentType: "LESSON",
         promptVersion: " ",
+        providerPromptVersion: "lesson-prompt.v1",
         qualityScore: 90,
       }),
     ).toThrow("Generation promptVersion must not be empty");
@@ -46,6 +49,16 @@ describe("buildGenerationOutputMetadata", () => {
       buildGenerationOutputMetadata({
         contentType: "LESSON",
         promptVersion: "lesson/generate.v1",
+        providerPromptVersion: " ",
+        qualityScore: 90,
+      }),
+    ).toThrow("Generation providerPromptVersion must not be empty");
+
+    expect(() =>
+      buildGenerationOutputMetadata({
+        contentType: "LESSON",
+        promptVersion: "lesson/generate.v1",
+        providerPromptVersion: "lesson-prompt.v1",
         qualityScore: 101,
       }),
     ).toThrow("Generation qualityScore must be between 0 and 100");
