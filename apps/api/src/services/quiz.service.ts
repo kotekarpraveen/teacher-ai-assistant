@@ -166,7 +166,7 @@ export class QuizService {
       },
     });
 
-    return quiz;
+    return QuizRepository.findByIdAndTeacherId(quiz.id, teacherId);
   }
 
   static async updateQuiz(
