@@ -11,6 +11,14 @@ const mocks = vi.hoisted(() => ({
   buildContext: vi.fn(),
   executeTrackedGeneration: vi.fn(),
   persistTrackedGeneration: vi.fn(),
+  buildGenerationOutputMetadata: vi.fn((input) => ({
+    schemaVersion: 1,
+    contentType: input.contentType,
+    promptVersion: input.promptVersion,
+    generationMode: input.generationMode ?? "CREATE",
+    qualityScore: input.qualityScore,
+    ...input.details,
+  })),
 }));
 
 vi.mock("../repositories/lesson.repository", () => ({
@@ -50,6 +58,7 @@ vi.mock("@teacher-ai/ai", () => ({
 vi.mock("./generation-execution.service", () => ({
   executeTrackedGeneration: mocks.executeTrackedGeneration,
   persistTrackedGeneration: mocks.persistTrackedGeneration,
+  buildGenerationOutputMetadata: mocks.buildGenerationOutputMetadata,
 }));
 
 vi.mock("../utils/prisma", () => ({
@@ -189,7 +198,13 @@ describe("LessonService.regenerateLesson", () => {
       "generation-new",
       generatedResult,
       expect.objectContaining({
-        outputMetadata: { qualityScore: 94, regenerated: true },
+        outputMetadata: {
+          schemaVersion: 1,
+          contentType: "LESSON",
+          promptVersion: "lesson/regenerate.v1",
+          generationMode: "REGENERATE",
+          qualityScore: 94,
+        },
         persistResource: expect.any(Function),
       }),
     );
