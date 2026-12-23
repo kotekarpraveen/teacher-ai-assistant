@@ -146,6 +146,7 @@ export class LessonService {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "LESSON",
         promptVersion,
+        providerPromptVersion: result.promptVersion,
         qualityScore: qualityRes.score,
         details: { curriculumTopicId: curriculumEntry?.id ?? null },
       }),
@@ -371,6 +372,7 @@ export class LessonService {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "LESSON",
         promptVersion,
+        providerPromptVersion: result.promptVersion,
         qualityScore: qualityRes.score,
         generationMode: "REGENERATE",
       }),
