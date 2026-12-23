@@ -105,6 +105,7 @@ export class HomeworkService {
       outputMetadata: buildGenerationOutputMetadata({
         contentType: "HOMEWORK",
         promptVersion,
+        providerPromptVersion: result.promptVersion,
         qualityScore: qualityRes.score,
         details: {
           taskCount: validContent.tasks.length,
