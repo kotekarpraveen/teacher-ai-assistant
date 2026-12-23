@@ -34,6 +34,12 @@ export class WorksheetController {
         authReq.user!.id,
         parsed.data,
       );
+      if (!worksheet) {
+        res.status(500).json({
+          error: "Worksheet was generated but could not be retrieved",
+        });
+        return;
+      }
       res.status(201).json({
         worksheet: WorksheetService.formatWorksheetDTO(worksheet),
       });
