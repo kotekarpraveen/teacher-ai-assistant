@@ -8,6 +8,7 @@ import {
   type ServiceError,
 } from "../services/worksheet.service";
 import { ExportService } from "../services/export.service";
+import { createSafeErrorMessage } from "../utils/redaction";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -40,7 +41,7 @@ export class WorksheetController {
       const sErr = err as ServiceError;
       const status = sErr.statusCode || 500;
       res.status(status).json({
-        error: sErr.message || "Failed to generate worksheet",
+        error: createSafeErrorMessage(sErr, "Failed to generate worksheet"),
       });
     }
   }
