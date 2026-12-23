@@ -58,10 +58,11 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
       },
     });
     teacherId = teacher.id;
+    const createdTeacherId = teacher.id;
 
     const targetClass = await prisma.class.create({
       data: {
-        teacherId,
+        teacherId: createdTeacherId,
         name: "Integration Class",
         grade: "8",
         curriculumBoard: "CBSE",
@@ -70,7 +71,7 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
 
     const generationRequest = await prisma.generationRequest.create({
       data: {
-        teacherId,
+        teacherId: createdTeacherId,
         contentType: "LESSON",
         provider: "MOCK",
         model: "mock-pedagogy-v1",
@@ -82,7 +83,7 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
 
     const lesson = await prisma.lesson.create({
       data: {
-        teacherId,
+        teacherId: createdTeacherId,
         classId: targetClass.id,
         title: "Original lesson",
         subject: "Science",
@@ -126,7 +127,7 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
 
             await ContentSyncService.syncResource(
               {
-                teacherId,
+                teacherId: createdTeacherId,
                 type: "LESSON",
                 resourceId: updated.id,
                 title: updated.title,
