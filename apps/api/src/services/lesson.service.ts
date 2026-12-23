@@ -331,7 +331,7 @@ export class LessonService {
     );
 
     const provider = getAIProvider();
-    const promptVersion = "lesson/generate.v1";
+    const promptVersion = "lesson/regenerate.v1";
     const providerType =
       process.env.AI_PROVIDER || "MOCK";
     const modelName =
