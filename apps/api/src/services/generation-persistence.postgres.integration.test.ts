@@ -7,8 +7,8 @@ import { prisma } from "../utils/prisma";
 const enabled = process.env.RUN_POSTGRES_INTEGRATION === "true";
 
 describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () => {
-  const suffix = randomUUID();
-  const email = `generation-atomicity-${suffix}@example.test`;
+  const failureGenerationId = randomUUID();
+  const email = `generation-atomicity-${failureGenerationId}@example.test`;
   let teacherId: string | undefined;
 
   beforeAll(async () => {
@@ -18,7 +18,7 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
       LANGUAGE plpgsql
       AS $$
       BEGIN
-        IF NEW.status = 'COMPLETED' THEN
+        IF NEW.id = '${failureGenerationId}' AND NEW.status = 'COMPLETED' THEN
           RAISE EXCEPTION 'forced completion failure for rollback integration test';
         END IF;
         RETURN NEW;
@@ -71,6 +71,7 @@ describe.skipIf(!enabled)("generation persistence PostgreSQL integration", () =>
 
     const generationRequest = await prisma.generationRequest.create({
       data: {
+        id: failureGenerationId,
         teacherId: createdTeacherId,
         contentType: "LESSON",
         provider: "MOCK",
