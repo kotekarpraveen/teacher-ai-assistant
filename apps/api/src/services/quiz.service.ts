@@ -15,6 +15,7 @@ import { ContentSyncService } from "./content-sync.service";
 import { TeacherService } from "./teacher.service";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
+import { toGenerationSummary } from "./generation-summary";
 import { readResourceProvenance, resolveResourceProvenance } from "./resource-provenance";
 import {
   buildGenerationOutputMetadata,
@@ -275,6 +276,7 @@ export class QuizService {
     teacherId: string;
     classId: string;
     generationRequestId?: string | null;
+    generationRequest?: { status?: string | null; outputMetadata?: unknown; completedAt?: Date | string | null } | null;
     title: string;
     subject: string;
     topic: string;
@@ -308,6 +310,7 @@ export class QuizService {
       teacherId: raw.teacherId,
       classId: raw.classId,
       generationRequestId: raw.generationRequestId || null,
+      generationSummary: toGenerationSummary(raw.generationRequest),
       title: raw.title,
       subject: raw.subject,
       topic: raw.topic,
