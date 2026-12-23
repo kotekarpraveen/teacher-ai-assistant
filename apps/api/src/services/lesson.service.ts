@@ -48,7 +48,9 @@ export class LessonService {
       (resource.generationRequestId
         ? await GenerationRequestRepository.findById(resource.generationRequestId)
         : null);
-    const { generationRequest: _generationRequest, ...resourceData } = resource;
+    const resourceData = Object.fromEntries(
+      Object.entries(resource).filter(([key]) => key !== "generationRequest"),
+    ) as Omit<T, "generationRequest">;
     return { ...resourceData, generationSummary: toGenerationSummary(request) };
   }
 
