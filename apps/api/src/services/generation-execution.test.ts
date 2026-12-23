@@ -125,6 +125,35 @@ describe("completeTrackedGeneration", () => {
     expect(updateMock).not.toHaveBeenCalled();
   });
 
+  it("rejects a completion when another worker already transitioned the request", async () => {
+    updateMock.mockResolvedValueOnce({ count: 0 });
+
+    await expect(
+      completeTrackedGeneration(
+        "generation-already-terminal",
+        { provider: "OPENAI", model: "gpt-test" },
+        {
+          resourceId: "lesson-1",
+          outputMetadata: {
+            schemaVersion: 1,
+            contentType: "LESSON",
+            promptVersion: "lesson/test.v1",
+            providerPromptVersion: "lesson/provider-test.v1",
+            generationMode: "CREATE",
+            qualityScore: 90,
+            retryCount: 0,
+            fallbackUsed: false,
+          },
+          getMetrics: () => ({}),
+        },
+      ),
+    ).rejects.toThrow(
+      "Generation request is no longer pending; completion was rejected",
+    );
+
+    expect(updateMock).toHaveBeenCalledOnce();
+  });
+
   it("persists the actual provider, model and usage metrics from the accepted result", async () => {
     const providerResult = {
       provider: "MOCK_FALLBACK",
