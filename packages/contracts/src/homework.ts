@@ -1,3 +1,4 @@
+import type { GenerationSummaryDTO } from "./lesson";
 import { z } from "zod";
 
 export const HomeworkTaskTypeEnum = z.enum([
