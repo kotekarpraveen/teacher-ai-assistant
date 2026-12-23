@@ -73,6 +73,7 @@ export class WorksheetRepository {
         teacherId,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -111,6 +112,7 @@ export class WorksheetRepository {
         },
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -164,6 +166,7 @@ export class WorksheetRepository {
         status: data.status,
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
@@ -182,6 +185,7 @@ export class WorksheetRepository {
         status: "ARCHIVED",
       },
       include: {
+        generationRequest: { select: { status: true, outputMetadata: true, completedAt: true } },
         questions: {
           orderBy: { position: "asc" },
         },
