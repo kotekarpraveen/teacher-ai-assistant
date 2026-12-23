@@ -32,10 +32,21 @@ export interface ServiceError extends Error {
 
 
 export class LessonService {
-  private static async attachGenerationSummary<T extends { generationRequestId?: string | null }>(resource: T) {
-    const request = resource.generationRequestId
-      ? await GenerationRequestRepository.findById(resource.generationRequestId)
-      : null;
+  private static async attachGenerationSummary<
+    T extends {
+      generationRequestId?: string | null;
+      generationRequest?: {
+        status?: string | null;
+        outputMetadata?: unknown;
+        completedAt?: Date | string | null;
+      } | null;
+    },
+  >(resource: T) {
+    const request =
+      resource.generationRequest ??
+      (resource.generationRequestId
+        ? await GenerationRequestRepository.findById(resource.generationRequestId)
+        : null);
     return { ...resource, generationSummary: toGenerationSummary(request) };
   }
 
