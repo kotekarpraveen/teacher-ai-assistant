@@ -318,6 +318,7 @@ export interface LessonDTO {
   teacherId: string;
   classId: string;
   generationRequestId: string | null;
+  generationSummary: GenerationSummaryDTO;
   title: string;
   subject: string;
   topic: string;
