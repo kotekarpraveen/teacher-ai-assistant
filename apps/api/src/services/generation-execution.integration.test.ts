@@ -24,7 +24,7 @@ vi.mock("../utils/prisma", () => ({
 
 vi.mock("../repositories/generation-request.repository", () => ({
   GenerationRequestRepository: {
-    update: updateMock,
+    transitionPending: updateMock,
   },
 }));
 
@@ -82,7 +82,7 @@ function pipelineOptions(provider: AIProvider) {
 describe("generation execution resilience integration", () => {
   beforeEach(() => {
     updateMock.mockReset();
-    updateMock.mockResolvedValue(undefined);
+    updateMock.mockResolvedValue({ count: 1 });
     transactionMock.mockReset();
   });
 
