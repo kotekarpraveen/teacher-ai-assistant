@@ -157,7 +157,7 @@ export class WorksheetService {
       },
     });
 
-    return worksheet;
+    return WorksheetRepository.findByIdAndTeacherId(worksheet.id, teacherId);
   }
 
   static async updateWorksheet(
