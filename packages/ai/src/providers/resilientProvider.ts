@@ -63,15 +63,22 @@ export class ResilientAIProvider implements AIProvider {
     language?: string | null,
   ): Promise<T> {
     let lastError: unknown;
+    let retryCount = 0;
 
     for (let attempt = 1; attempt <= this.maxAttempts; attempt += 1) {
       try {
-        return await operation();
+        const generated = await operation();
+        return {
+          ...generated,
+          retryCount,
+          fallbackUsed: false,
+        } as T;
       } catch (error: unknown) {
         lastError = error;
         if (!isRetryableProviderError(error) || attempt === this.maxAttempts) {
           break;
         }
+        retryCount += 1;
         await this.sleep(this.baseDelayMs * 2 ** (attempt - 1));
       }
     }
@@ -90,7 +97,9 @@ export class ResilientAIProvider implements AIProvider {
         ...sample,
         provider: "MOCK_FALLBACK",
         model: "mock-pedagogy-v1",
-      };
+        retryCount,
+        fallbackUsed: true,
+      } as T;
     } catch {
       throw lastError;
     }
